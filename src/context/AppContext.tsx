@@ -12,6 +12,11 @@ import {
 } from "../lib/agentAuth";
 import { sendRegistrationSms } from "../lib/smsService";
 import { readAgentSession, SESSION_CHANGED_EVENT, SESSION_KEY } from "../lib/agentSession";
+import {
+  parseResultVenueStatus,
+  type ResultVenueReading,
+  type ResultVenueStatus,
+} from "../lib/resultVenue";
 
 export type Role = "national_admin" | "state_admin" | "lga_admin" | "ward_admin" | "pu_agent";
 
@@ -177,7 +182,8 @@ interface AppState {
     electionId: string,
     data: any,
     imageFile: File | null,
-  ) => Promise<void>;
+    venueReading?: ResultVenueReading,
+  ) => Promise<ResultVenueStatus | undefined>;
   deleteResult: (id: string) => Promise<void>;
   clearElectionResults: (electionType: string) => Promise<void>;
   addAgent: (agent: Omit<Agent, "id">) => Promise<void>;
@@ -1430,6 +1436,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     electionId: string,
     data: any,
     imageFile: File | null,
+    venueReading?: ResultVenueReading,
   ) => {
     try {
       const { data: existing, error: lookupError } = await supabase
@@ -1490,14 +1497,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
         wards_id: user?.wardId,
       };
 
-      const { error } = await supabase.from("election_results").insert(insertData);
-
-      if (error) {
-        throw error;
+      let venueStatus: ResultVenueStatus | undefined;
+      if (user?.role === "pu_agent" && venueReading && imageUrl) {
+        const { data: saved, error } = await supabase
+          .from("election_results")
+          .insert({ ...insertData, venue_reading: venueReading })
+          .select("venue_status")
+          .single();
+        if (error) throw error;
+        venueStatus = parseResultVenueStatus(saved.venue_status);
+      } else {
+        const { error } = await supabase.from("election_results").insert(insertData);
+        if (error) throw error;
       }
 
       await refreshElectionStats();
       setStats((prev) => ({ ...prev, uploadProgress: 100 }));
+      return venueStatus;
     } catch (error) {
       console.error("Error submitting result:", error);
       throw error;

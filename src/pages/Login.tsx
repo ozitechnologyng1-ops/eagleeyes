@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { Shield, Phone, Lock, ChevronRight, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
@@ -160,7 +160,18 @@ export default function Login() {
       </div>
 
       {/* Footer from mainpage */}
-      <footer className="relative z-10 w-full pt-2 pb-1 flex justify-center items-center pointer-events-none">
+      <footer className="relative z-10 flex w-full flex-col items-center pb-3 pt-2">
+        <nav
+          aria-label="Policies"
+          className="flex flex-wrap justify-center gap-x-4 px-3 text-xs font-medium text-[#004d25]"
+        >
+          <Link to="/terms" className="hover:underline">
+            Terms and Conditions
+          </Link>
+          <Link to="/privacy" className="hover:underline">
+            Privacy Policy
+          </Link>
+        </nav>
         <div className="flex flex-row items-center justify-center gap-0 px-1 -mb-6 sm:-mb-8">
           <p className="italic text-xs sm:text-sm text-yellow-600 whitespace-nowrap">
             Designed & Powered By

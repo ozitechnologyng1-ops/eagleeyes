@@ -11,10 +11,20 @@ import {
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { cn } from "../lib/utils";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { supabase } from "../lib/supabase";
 import { assignedPuId, REGISTERED_PARTIES, resultMathValid } from "../lib/resultCapture";
+import {
+  getResultVenueReading,
+  offersResultVenueCheck,
+  parseResultVenueStatus,
+  refreshSharedVenueReading,
+  resultVenueLabel,
+  resultVenueMessage,
+  type ResultVenueReading,
+  type ResultVenueStatus,
+} from "../lib/resultVenue";
 
 type Step =
   | "select_pu"
@@ -59,6 +69,15 @@ export default function ResultCapture() {
   const [submissionCheckVersion, setSubmissionCheckVersion] = useState(0);
   const [selectedElection, setSelectedElection] = useState("");
   const submissionKey = JSON.stringify([user?.id, selectedPu, selectedElection]);
+  const [venueCheck, setVenueCheck] = useState<{
+    key: string;
+    status: ResultVenueStatus | "checking" | "unavailable";
+    reading?: ResultVenueReading;
+    message?: string;
+  }>();
+  const [submittedVenueStatus, setSubmittedVenueStatus] = useState<ResultVenueStatus>();
+  const currentVenueCheck = venueCheck?.key === submissionKey ? venueCheck : undefined;
+  const offersVenueCheck = offersResultVenueCheck(user?.role, user?.stateId);
   const currentCheck = submissionCheck?.key === submissionKey ? submissionCheck : undefined;
   const ownUploads = currentCheck?.rows.filter((result) => result.agent_id === user?.id) ?? [];
   const canStartCapture = Boolean(
@@ -324,6 +343,41 @@ export default function ResultCapture() {
 
   const isOverVoting = () => results.total_votes_cast > results.number_of_accredited_voters;
 
+  const checkVenue = async () => {
+    if (
+      !offersVenueCheck ||
+      !selectedPu ||
+      isSubmitting ||
+      currentVenueCheck?.status === "checking"
+    ) {
+      return;
+    }
+
+    const key = submissionKey;
+    setVenueCheck({ key, status: "checking" });
+    try {
+      const reading = await getResultVenueReading(navigator.geolocation);
+      const { data, error } = await supabase.rpc("check_result_venue", { p_reading: reading });
+      const status = parseResultVenueStatus(data);
+      if (error || !status) throw new Error("Location check unavailable. Try again in a moment.");
+      const sharedReading =
+        status === "stale" || status === "invalid" || status === "not_checked"
+          ? undefined
+          : reading;
+      setVenueCheck((current) =>
+        current?.key === key ? { key, status, reading: sharedReading } : current,
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Location check unavailable. Try again in a moment.";
+      setVenueCheck((current) =>
+        current?.key === key ? { key, status: "unavailable", message } : current,
+      );
+    }
+  };
+
   const handleSubmit = async () => {
     if (!selectedPu) {
       toast.error("Select a polling unit before submitting.");
@@ -349,7 +403,10 @@ export default function ResultCapture() {
     }
 
     try {
-      await submitResult(
+      const venueReading = offersVenueCheck
+        ? await refreshSharedVenueReading(currentVenueCheck?.reading, navigator.geolocation)
+        : undefined;
+      const venueStatus = await submitResult(
         selectedPu,
         selectedElection,
         {
@@ -358,7 +415,10 @@ export default function ResultCapture() {
           status: finalStatus,
         },
         imageFile,
+        venueReading,
       );
+      setSubmittedVenueStatus(venueStatus);
+      setVenueCheck(undefined);
       setStep("success");
     } catch (error: any) {
       if (error?.code === "23505") {
@@ -378,6 +438,48 @@ export default function ResultCapture() {
       setIsSubmitting(false);
     }
   };
+
+  const venueCheckPanel = (
+    <section
+      aria-label="Polling-unit location"
+      className="rounded-lg border border-gray-200 bg-white p-4"
+    >
+      <h3 className="font-semibold text-gray-900">Polling-unit location</h3>
+      <p className="mt-1 text-sm text-gray-600">
+        Share your device location so reviewers can see whether you were near your assigned polling
+        unit when submitting. The check uses a 150 m radius and helps determine eligibility for the
+        ₦10 venue bonus.
+      </p>
+      {currentVenueCheck && (
+        <p role="status" className="mt-2 text-sm text-gray-700">
+          {currentVenueCheck.status === "checking"
+            ? "Checking your device location…"
+            : currentVenueCheck.status === "unavailable"
+              ? currentVenueCheck.message
+              : resultVenueMessage(currentVenueCheck.status)}
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={checkVenue}
+        disabled={isSubmitting || currentVenueCheck?.status === "checking"}
+        className="mt-3 cursor-pointer rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {currentVenueCheck ? "Check location again" : "Share location"}
+      </button>
+      <nav
+        aria-label="Location policies"
+        className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#004d25]"
+      >
+        <Link to="/terms" target="_blank" rel="noopener noreferrer" className="underline">
+          Terms and Conditions
+        </Link>
+        <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="underline">
+          Privacy Policy
+        </Link>
+      </nav>
+    </section>
+  );
 
   return (
     <div className="max-w-2xl mx-auto h-full flex flex-col">
@@ -569,6 +671,7 @@ export default function ResultCapture() {
                 </div>
               </section>
             )}
+            {offersVenueCheck && canStartCapture && <div className="mt-6">{venueCheckPanel}</div>}
             <div className="flex gap-4 mt-8">
               {user?.role !== "pu_agent" && (
                 <button
@@ -958,6 +1061,13 @@ export default function ResultCapture() {
               The result for <strong>{selectedPuName}</strong> has been securely transmitted to the
               National Database.
             </p>
+            {offersVenueCheck && (
+              <p role="status" className="mb-6 max-w-md text-sm text-gray-700">
+                {submittedVenueStatus === "verified"
+                  ? "Device location was within the polling-unit radius. Admins can review it for the ₦10 venue bonus."
+                  : `Upload location: ${resultVenueLabel(submittedVenueStatus ?? "not_checked")}.`}
+              </p>
+            )}
             <button
               onClick={() => navigate("/dashboard")}
               className="bg-[#004d25] text-white font-semibold py-3 px-8 rounded-lg hover:bg-[#006331] transition-colors"

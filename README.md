@@ -47,4 +47,12 @@ The scanner uses OpenAI only. It converts visibly written `NIL` to zero and asks
 
 The Live Results Sheet and its CSV and PDF exports show **Total PU / Total submitted** by LGA. The first figure is the full LGA polling-unit directory count. The second reflects the selected election and jurisdiction filters. The sheet uses the `election_lga_polling_unit_totals` function in `supabase/security/13-lga-polling-unit-totals.forward.sql`.
 
+### Lagos polling-unit location checks
+
+Lagos polling-unit agents can share a device location before scanning. At submission, the app refreshes an expired reading only if the agent already shared it. Submission stays available when a reading is unavailable or the device is outside the radius. The server checks the assigned polling unit's `lattitude` and `longitude` using a 150-metre radius and a 50-metre accuracy limit. It keeps the outcome privately and discards the separate device coordinates. Under **Agents → Result uploads**, national administrators can review submissions across states, and Lagos state, LGA and ward administrators can review submissions within their assignments. An eligible upload with a stored photo records one ₦10 credit per polling unit and election in `eagle_security.result_venue_credits` for payment review.
+
+Apply `supabase/security/14-result-venue-verification.forward.sql` before deploying the updated Result Capture page. Older clients can continue submitting and are shown as **Location not recorded** when they send no reading. The companion `14-result-venue-verification.rollback.sql` pauses new location recording while preserving historical checks and credits. Terms and Privacy Policy are linked from sign-in and Result Capture.
+
+The **Result uploads** tab is at the top of Agent Management. Authorized administrators can also open `/agents?view=result-uploads` directly.
+
 For polling-unit agents, `analyze-result` compares the printed election title and polling-unit code with the selected election and the agent’s assigned unit. It also checks printed state, LGA and ward names when the scanner reads them. The polling-unit display name is optional. The frontend and `analyze-result` must be released together because the scanner needs the selected election from the client. These checks run during scanning, while the result table continues to enforce its existing assignment and uniqueness rules.

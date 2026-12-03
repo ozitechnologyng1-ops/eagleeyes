@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider, Helmet } from "react-helmet-async";
 import { AppProvider } from "./context/AppContext";
 import Layout from "./components/Layout";
+import AgentPolicies from "./pages/AgentPolicies";
 import { Toaster } from "react-hot-toast";
 
 const Login = lazy(() => import("./pages/Login"));
@@ -68,6 +69,8 @@ export default function App() {
               {/* Landing page removed: Login is directly at root */}
               <Route path="/" element={<Login />} />
               <Route path="/login" element={<Navigate to="/" replace />} />
+              <Route path="/terms" element={<AgentPolicies policy="terms" />} />
+              <Route path="/privacy" element={<AgentPolicies policy="privacy" />} />
               <Route element={<Layout />}>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/volunteers" element={<Volunteers />} />

@@ -1,5 +1,6 @@
 import { AGENT_PUBLIC_COLUMNS, writeAgent } from "../lib/agentAuth";
 import React, { useState, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useApp, Role, Location, Agent, roleHierarchy } from "../context/AppContext";
 import {
   Plus,
@@ -17,6 +18,8 @@ import {
 } from "lucide-react";
 import { cn, getFriendlyErrorMessage } from "../lib/utils";
 import AgentModal from "../components/AgentModal";
+import AgentResultUploads from "../components/AgentResultUploads";
+import { canReviewResultVenues } from "../lib/resultVenue";
 import { supabase } from "../lib/supabase";
 import toast from "react-hot-toast";
 import {
@@ -164,6 +167,7 @@ const NIGERIAN_STATES: Record<number, string> = {
 };
 
 export default function Agents() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     user,
     locations,
@@ -525,6 +529,16 @@ export default function Agents() {
     }
   };
 
+  const canReviewUploads = canReviewResultVenues(user.role, user.stateId);
+  const showResultUploads = canReviewUploads && searchParams.get("view") === "result-uploads";
+
+  const selectAgentView = (showUploads: boolean) => {
+    const params = new URLSearchParams(searchParams);
+    if (showUploads) params.set("view", "result-uploads");
+    else params.delete("view");
+    setSearchParams(params);
+  };
+
   return (
     <div className="h-full flex flex-col relative">
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -532,7 +546,7 @@ export default function Agents() {
           <h1 className="text-2xl font-bold text-gray-900">Agent Management</h1>
           <p className="text-gray-500">Manage agents within your jurisdiction</p>
         </div>
-        {creatableRoles.length > 0 && (
+        {!showResultUploads && creatableRoles.length > 0 && (
           <button
             onClick={() => setShowAddModal(true)}
             className="bg-[#004d25] text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-[#006331] transition-colors"
@@ -543,228 +557,271 @@ export default function Agents() {
         )}
       </div>
 
-      {/* Deployment Coverage Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        {deployment.state && (
-          <DeploymentCard
-            title="State Coverage"
-            stats={deployment.state}
-            colorClass="bg-indigo-500"
-            subtitle="Regional Recruitment"
-          />
-        )}
-        {deployment.lga && (
-          <DeploymentCard
-            title="LGA Coverage"
-            stats={deployment.lga}
-            colorClass="bg-blue-500"
-            subtitle="Local Recruitment"
-          />
-        )}
-        {deployment.ward && (
-          <DeploymentCard
-            title="Ward Coverage"
-            stats={deployment.ward}
-            colorClass="bg-purple-500"
-            subtitle="Ward Recruitment"
-          />
-        )}
-        {deployment.pu && (
-          <DeploymentCard
-            title="PU Coverage"
-            stats={deployment.pu}
-            colorClass="bg-orange-500"
-            subtitle="Unit Recruitment"
-          />
-        )}
-      </div>
-
-      {/* Role Categorization Tabs */}
-      <div className="flex border-b border-gray-200 mb-4 overflow-x-auto gap-1 scrollbar-none">
-        {availableTabs.map((t) => (
+      {canReviewUploads && (
+        <nav
+          aria-label="Agent Management views"
+          className="mb-5 flex flex-wrap gap-2 border-b border-gray-200"
+        >
           <button
-            key={t.id}
             type="button"
-            onClick={() => setSelectedRoleTab(t.id)}
+            aria-pressed={!showResultUploads}
+            onClick={() => selectAgentView(false)}
             className={cn(
-              "px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 -mb-px flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer",
-              selectedRoleTab === t.id
-                ? "border-[#004d25] text-[#004d25] font-semibold"
-                : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300",
+              "cursor-pointer border-b-2 px-4 py-3 text-sm font-semibold",
+              !showResultUploads
+                ? "border-[#004d25] text-[#004d25]"
+                : "border-transparent text-gray-600 hover:bg-gray-100",
             )}
           >
-            <span>{t.label}</span>
-            <span
-              className={cn(
-                "px-2 py-0.5 rounded-full text-xs font-semibold",
-                selectedRoleTab === t.id
-                  ? "bg-[#004d25]/10 text-[#004d25]"
-                  : "bg-gray-100 text-gray-600",
-              )}
-            >
-              {tabCounts[t.id] ?? 0}
-            </span>
+            Agent directory
           </button>
-        ))}
-      </div>
+          <button
+            type="button"
+            aria-pressed={showResultUploads}
+            onClick={() => selectAgentView(true)}
+            className={cn(
+              "cursor-pointer border-b-2 px-4 py-3 text-sm font-semibold",
+              showResultUploads
+                ? "border-[#004d25] text-[#004d25]"
+                : "border-transparent text-gray-600 hover:bg-gray-100",
+            )}
+          >
+            Result uploads
+          </button>
+        </nav>
+      )}
 
-      <div className="mb-4 relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-        <input
-          type="text"
-          placeholder="Search agents by name or phone..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004d25] focus:border-transparent"
+      {showResultUploads ? (
+        <AgentResultUploads
+          key={user.id + ":" + user.role}
+          national={user.role === "national_admin"}
         />
-      </div>
+      ) : (
+        <>
+          {/* Deployment Coverage Stats */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {deployment.state && (
+              <DeploymentCard
+                title="State Coverage"
+                stats={deployment.state}
+                colorClass="bg-indigo-500"
+                subtitle="Regional Recruitment"
+              />
+            )}
+            {deployment.lga && (
+              <DeploymentCard
+                title="LGA Coverage"
+                stats={deployment.lga}
+                colorClass="bg-blue-500"
+                subtitle="Local Recruitment"
+              />
+            )}
+            {deployment.ward && (
+              <DeploymentCard
+                title="Ward Coverage"
+                stats={deployment.ward}
+                colorClass="bg-purple-500"
+                subtitle="Ward Recruitment"
+              />
+            )}
+            {deployment.pu && (
+              <DeploymentCard
+                title="PU Coverage"
+                stats={deployment.pu}
+                colorClass="bg-orange-500"
+                subtitle="Unit Recruitment"
+              />
+            )}
+          </div>
 
-      <div className="flex-1 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
-        <div className="overflow-x-auto flex-1">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-600 sticky top-0">
-              <tr>
-                <th className="px-6 py-3 font-medium">Name & Phone</th>
-                <th className="px-6 py-3 font-medium">Role</th>
-                <th className="px-6 py-3 font-medium">Jurisdiction</th>
-                <th className="px-6 py-3 font-medium">Status</th>
-                <th className="px-6 py-3 font-medium text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {loading ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
-                    <div className="flex items-center justify-center gap-2">
-                      <Loader2 className="animate-spin" size={16} />
-                      <span>Loading agents...</span>
-                    </div>
-                  </td>
-                </tr>
-              ) : filteredAgents.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
-                    No agents found in your jurisdiction.
-                  </td>
-                </tr>
-              ) : (
-                filteredAgents.map((agent) => (
-                  <tr
-                    key={agent.id}
-                    className="hover:bg-gray-50 cursor-pointer"
-                    onClick={() => setEditAgent(agent)}
-                  >
-                    <td className="px-6 py-4">
-                      <div className="font-medium text-gray-900">{agent.name}</div>
-                      <div className="text-gray-500 text-xs flex items-center gap-1.5 whitespace-nowrap">
-                        <span>{agent.phone}</span>
-                        {user.role === "national_admin" &&
-                          agent.role !== "national_admin" &&
-                          getStateNameForAgent(agent) && (
-                            <span className="text-gray-500 font-medium capitalize">
-                              • {getStateNameForAgent(agent).toLowerCase()}
-                            </span>
-                          )}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="capitalize text-gray-700 bg-gray-100 px-2 py-1 rounded text-xs">
-                        {agent.role.replace("_", " ")}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-gray-600">
-                      <JurisdictionCell id={agent.locationId} locations={locations} />
-                    </td>
-                    <td className="px-6 py-4">
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium",
-                          agent.status === "active"
-                            ? "bg-green-100 text-green-800"
-                            : agent.status === "suspended"
-                              ? "bg-yellow-100 text-yellow-800"
-                              : "bg-red-100 text-red-800",
-                        )}
-                      >
-                        {agent.status === "active" && <CheckCircle size={12} />}
-                        {agent.status === "suspended" && <ShieldAlert size={12} />}
-                        {agent.status === "revoked" && <XCircle size={12} />}
-                        <span className="capitalize">{agent.status}</span>
-                      </span>
-                    </td>
-                    <td
-                      className="px-6 py-4 text-right space-x-2"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        onClick={(e) => handleOpenSmsModal(agent, e)}
-                        className="text-blue-600 hover:text-blue-800 font-medium text-xs inline-flex items-center gap-1 cursor-pointer"
-                        title="Send login credentials SMS via EGAB"
-                      >
-                        <SendHorizonal size={12} />
-                        SMS
-                      </button>
-                      {agent.status !== "active" && (
-                        <button
-                          onClick={async () => {
-                            await updateAgentStatus(agent.id, "active");
-                            Promise.resolve(fetchLocalAgents()).catch((error: unknown) =>
-                              console.error("Async operation failed in Agents", error),
-                            );
-                          }}
-                          className="text-green-600 hover:text-green-800 font-medium text-xs"
-                        >
-                          Activate
-                        </button>
-                      )}
-                      {agent.status === "active" && (
-                        <button
-                          onClick={async () => {
-                            await updateAgentStatus(agent.id, "suspended");
-                            Promise.resolve(fetchLocalAgents()).catch((error: unknown) =>
-                              console.error("Async operation failed in Agents", error),
-                            );
-                          }}
-                          className="text-yellow-600 hover:text-yellow-800 font-medium text-xs"
-                        >
-                          Suspend
-                        </button>
-                      )}
-                      {agent.status !== "revoked" && (
-                        <button
-                          onClick={async () => {
-                            await updateAgentStatus(agent.id, "revoked");
-                            Promise.resolve(fetchLocalAgents()).catch((error: unknown) =>
-                              console.error("Async operation failed in Agents", error),
-                            );
-                          }}
-                          className="text-red-600 hover:text-red-800 font-medium text-xs cursor-pointer"
-                        >
-                          Revoke
-                        </button>
-                      )}
-                      {canDeleteAgent(agent) && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setAgentToDelete(agent);
-                          }}
-                          className="text-red-600 hover:text-red-800 hover:bg-red-50 px-2 py-1 rounded transition-colors inline-flex items-center gap-1 font-medium text-xs cursor-pointer"
-                          title={`Delete ${agent.name}`}
-                        >
-                          <Trash2 size={12} />
-                          <span>Delete</span>
-                        </button>
-                      )}
-                    </td>
+          {/* Role Categorization Tabs */}
+          <div className="flex border-b border-gray-200 mb-4 overflow-x-auto gap-1 scrollbar-none">
+            {availableTabs.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSelectedRoleTab(t.id)}
+                className={cn(
+                  "px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 -mb-px flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer",
+                  selectedRoleTab === t.id
+                    ? "border-[#004d25] text-[#004d25] font-semibold"
+                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300",
+                )}
+              >
+                <span>{t.label}</span>
+                <span
+                  className={cn(
+                    "px-2 py-0.5 rounded-full text-xs font-semibold",
+                    selectedRoleTab === t.id
+                      ? "bg-[#004d25]/10 text-[#004d25]"
+                      : "bg-gray-100 text-gray-600",
+                  )}
+                >
+                  {tabCounts[t.id] ?? 0}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mb-4 relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+            <input
+              type="text"
+              placeholder="Search agents by name or phone..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004d25] focus:border-transparent"
+            />
+          </div>
+
+          <div className="flex-1 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
+            <div className="overflow-x-auto flex-1">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-gray-50 text-gray-600 sticky top-0">
+                  <tr>
+                    <th className="px-6 py-3 font-medium">Name & Phone</th>
+                    <th className="px-6 py-3 font-medium">Role</th>
+                    <th className="px-6 py-3 font-medium">Jurisdiction</th>
+                    <th className="px-6 py-3 font-medium">Status</th>
+                    <th className="px-6 py-3 font-medium text-right">Actions</th>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
+                        <div className="flex items-center justify-center gap-2">
+                          <Loader2 className="animate-spin" size={16} />
+                          <span>Loading agents...</span>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : filteredAgents.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
+                        No agents found in your jurisdiction.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredAgents.map((agent) => (
+                      <tr
+                        key={agent.id}
+                        className="hover:bg-gray-50 cursor-pointer"
+                        onClick={() => setEditAgent(agent)}
+                      >
+                        <td className="px-6 py-4">
+                          <div className="font-medium text-gray-900">{agent.name}</div>
+                          <div className="text-gray-500 text-xs flex items-center gap-1.5 whitespace-nowrap">
+                            <span>{agent.phone}</span>
+                            {user.role === "national_admin" &&
+                              agent.role !== "national_admin" &&
+                              getStateNameForAgent(agent) && (
+                                <span className="text-gray-500 font-medium capitalize">
+                                  • {getStateNameForAgent(agent).toLowerCase()}
+                                </span>
+                              )}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="capitalize text-gray-700 bg-gray-100 px-2 py-1 rounded text-xs">
+                            {agent.role.replace("_", " ")}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-gray-600">
+                          <JurisdictionCell id={agent.locationId} locations={locations} />
+                        </td>
+                        <td className="px-6 py-4">
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium",
+                              agent.status === "active"
+                                ? "bg-green-100 text-green-800"
+                                : agent.status === "suspended"
+                                  ? "bg-yellow-100 text-yellow-800"
+                                  : "bg-red-100 text-red-800",
+                            )}
+                          >
+                            {agent.status === "active" && <CheckCircle size={12} />}
+                            {agent.status === "suspended" && <ShieldAlert size={12} />}
+                            {agent.status === "revoked" && <XCircle size={12} />}
+                            <span className="capitalize">{agent.status}</span>
+                          </span>
+                        </td>
+                        <td
+                          className="px-6 py-4 text-right space-x-2"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            onClick={(e) => handleOpenSmsModal(agent, e)}
+                            className="text-blue-600 hover:text-blue-800 font-medium text-xs inline-flex items-center gap-1 cursor-pointer"
+                            title="Send login credentials SMS via EGAB"
+                          >
+                            <SendHorizonal size={12} />
+                            SMS
+                          </button>
+                          {agent.status !== "active" && (
+                            <button
+                              onClick={async () => {
+                                await updateAgentStatus(agent.id, "active");
+                                Promise.resolve(fetchLocalAgents()).catch((error: unknown) =>
+                                  console.error("Async operation failed in Agents", error),
+                                );
+                              }}
+                              className="text-green-600 hover:text-green-800 font-medium text-xs"
+                            >
+                              Activate
+                            </button>
+                          )}
+                          {agent.status === "active" && (
+                            <button
+                              onClick={async () => {
+                                await updateAgentStatus(agent.id, "suspended");
+                                Promise.resolve(fetchLocalAgents()).catch((error: unknown) =>
+                                  console.error("Async operation failed in Agents", error),
+                                );
+                              }}
+                              className="text-yellow-600 hover:text-yellow-800 font-medium text-xs"
+                            >
+                              Suspend
+                            </button>
+                          )}
+                          {agent.status !== "revoked" && (
+                            <button
+                              onClick={async () => {
+                                await updateAgentStatus(agent.id, "revoked");
+                                Promise.resolve(fetchLocalAgents()).catch((error: unknown) =>
+                                  console.error("Async operation failed in Agents", error),
+                                );
+                              }}
+                              className="text-red-600 hover:text-red-800 font-medium text-xs cursor-pointer"
+                            >
+                              Revoke
+                            </button>
+                          )}
+                          {canDeleteAgent(agent) && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setAgentToDelete(agent);
+                              }}
+                              className="text-red-600 hover:text-red-800 hover:bg-red-50 px-2 py-1 rounded transition-colors inline-flex items-center gap-1 font-medium text-xs cursor-pointer"
+                              title={`Delete ${agent.name}`}
+                            >
+                              <Trash2 size={12} />
+                              <span>Delete</span>
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Agent Modal */}
       <AgentModal
