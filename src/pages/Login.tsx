@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { AgentPolicyButton } from "./AgentPolicies";
 import { useApp } from "../context/AppContext";
 import { Shield, Phone, Lock, ChevronRight, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
@@ -165,12 +166,8 @@ export default function Login() {
           aria-label="Policies"
           className="flex flex-wrap justify-center gap-x-4 px-3 text-xs font-medium text-[#004d25]"
         >
-          <Link to="/terms" className="hover:underline">
-            Terms and Conditions
-          </Link>
-          <Link to="/privacy" className="hover:underline">
-            Privacy Policy
-          </Link>
+          <AgentPolicyButton policy="terms" />
+          <AgentPolicyButton policy="privacy" />
         </nav>
         <div className="flex flex-row items-center justify-center gap-0 px-1 -mb-6 sm:-mb-8">
           <p className="italic text-xs sm:text-sm text-yellow-600 whitespace-nowrap">

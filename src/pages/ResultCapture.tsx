@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { cn } from "../lib/utils";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { AgentPolicyButton } from "./AgentPolicies";
 import toast from "react-hot-toast";
 import { supabase } from "../lib/supabase";
 import { assignedPuId, REGISTERED_PARTIES, resultMathValid } from "../lib/resultCapture";
@@ -471,12 +472,8 @@ export default function ResultCapture() {
         aria-label="Location policies"
         className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#004d25]"
       >
-        <Link to="/terms" target="_blank" rel="noopener noreferrer" className="underline">
-          Terms and Conditions
-        </Link>
-        <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="underline">
-          Privacy Policy
-        </Link>
+        <AgentPolicyButton policy="terms" />
+        <AgentPolicyButton policy="privacy" />
       </nav>
     </section>
   );
