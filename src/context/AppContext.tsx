@@ -1499,13 +1499,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       let venueStatus: ResultVenueStatus | undefined;
       if (user?.role === "pu_agent" && venueReading && imageUrl) {
-        const { data: saved, error } = await supabase
-          .from("election_results")
-          .insert({ ...insertData, venue_reading: venueReading })
-          .select("venue_status")
-          .single();
-        if (error) throw error;
-        venueStatus = parseResultVenueStatus(saved.venue_status);
+        const { data: savedStatus, error } = await supabase.rpc("submit_result_with_location", {
+          p_result: insertData,
+          p_reading: venueReading,
+        });
+        if (error?.code === "PGRST202") {
+          const { data: saved, error: insertError } = await supabase
+            .from("election_results")
+            .insert({ ...insertData, venue_reading: venueReading })
+            .select("venue_status")
+            .single();
+          if (insertError) throw insertError;
+          venueStatus = parseResultVenueStatus(saved.venue_status);
+        } else {
+          if (error) throw error;
+          venueStatus = parseResultVenueStatus(savedStatus);
+        }
       } else {
         const { error } = await supabase.from("election_results").insert(insertData);
         if (error) throw error;

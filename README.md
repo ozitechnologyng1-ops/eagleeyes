@@ -53,6 +53,8 @@ Lagos polling-unit agents can share a device location before scanning. At submis
 
 Apply `supabase/security/14-result-venue-verification.forward.sql` before deploying the updated Result Capture page. Older clients can continue submitting and are shown as **Location not recorded** when they send no reading. The companion `14-result-venue-verification.rollback.sql` pauses new location recording while preserving historical checks and credits. Terms and Privacy Policy open in place from sign-in and Result Capture.
 
+Apply `supabase/security/15-result-submission-area.forward.sql` to enable **Upload area**. For new Lagos submissions outside the radius, Eagle Eye looks for a mapped polling unit within about 1 km of the device reading and saves its ward and LGA as an approximate area. If no nearby unit can be matched, the report shows **Area not recorded**. Earlier checks have no coordinates to backfill. The companion rollback restores the earlier upload and report APIs while preserving saved area labels.
+
 The **Result uploads** tab is at the top of Agent Management. Authorized administrators can also open `/agents?view=result-uploads` directly.
 
 For polling-unit agents, `analyze-result` compares the printed election title and polling-unit code with the selected election and the agent’s assigned unit. It also checks printed state, LGA and ward names when the scanner reads them. The polling-unit display name is optional. The frontend and `analyze-result` must be released together because the scanner needs the selected election from the client. These checks run during scanning, while the result table continues to enforce its existing assignment and uniqueness rules.

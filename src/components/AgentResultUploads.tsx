@@ -35,6 +35,7 @@ type Upload = {
   polling_unit_code: string | null;
   uploaded_at: string;
   venue_status: string;
+  submission_area?: string | null;
   state_id: number;
   state_name: string;
 };
@@ -78,15 +79,22 @@ export default function AgentResultUploads({ national }: { national: boolean }) 
 
   useEffect(() => {
     const controller = new AbortController();
-    supabase
-      .rpc("list_pu_result_uploads", {
-        p_election_type: election,
-        p_venue_filter: filter,
-        p_state_id: stateId,
-        p_before_at: cursor?.uploaded_at ?? null,
-        p_before_id: cursor?.result_id ?? null,
-      })
-      .abortSignal(controller.signal)
+    const args = {
+      p_election_type: election,
+      p_venue_filter: filter,
+      p_state_id: stateId,
+      p_before_at: cursor?.uploaded_at ?? null,
+      p_before_id: cursor?.result_id ?? null,
+    };
+    const loadUploads = async () => {
+      const report = await supabase
+        .rpc("list_pu_result_uploads_with_area", args)
+        .abortSignal(controller.signal);
+      return report.error?.code === "PGRST202" && !controller.signal.aborted
+        ? supabase.rpc("list_pu_result_uploads", args).abortSignal(controller.signal)
+        : report;
+    };
+    loadUploads()
       .then(({ data, error }) => {
         if (controller.signal.aborted) return;
         setResponse({
@@ -99,6 +107,15 @@ export default function AgentResultUploads({ national }: { national: boolean }) 
                 ? "Could not load uploads. Select Refresh to try again."
                 : null,
         });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setResponse({
+            key: requestKey,
+            rows: [],
+            errorMessage: "Could not load uploads. Select Refresh to try again.",
+          });
+        }
       });
     return () => controller.abort();
   }, [election, filter, stateId, cursor, requestKey]);
@@ -196,8 +213,13 @@ export default function AgentResultUploads({ national }: { national: boolean }) 
               : "No polling-unit agents have submitted a result for this election in your view yet."}
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-left text-sm">
+        <div
+          role="region"
+          aria-label="Polling-unit submissions table"
+          tabIndex={0}
+          className="overflow-x-auto"
+        >
+          <table className="w-full min-w-[44rem] text-left text-sm">
             <thead className="bg-gray-50 text-gray-700">
               <tr>
                 <th scope="col" className="px-3 py-2">
@@ -215,7 +237,10 @@ export default function AgentResultUploads({ national }: { national: boolean }) 
                   Uploaded
                 </th>
                 <th scope="col" className="px-3 py-2">
-                  Location
+                  Location status
+                </th>
+                <th scope="col" className="px-3 py-2">
+                  Upload area
                 </th>
               </tr>
             </thead>
@@ -251,6 +276,11 @@ export default function AgentResultUploads({ national }: { national: boolean }) 
                       >
                         {checkApplies ? resultVenueLabel(status) : "Lagos only"}
                       </span>
+                    </td>
+                    <td className="px-3 py-2">
+                      {status === "outside_venue"
+                        ? row.submission_area || "Area not recorded"
+                        : "—"}
                     </td>
                   </tr>
                 );
