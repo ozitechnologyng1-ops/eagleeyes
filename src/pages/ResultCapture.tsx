@@ -13,6 +13,7 @@ import { useApp } from "../context/AppContext";
 import { cn } from "../lib/utils";
 import { useNavigate } from "react-router-dom";
 import { AgentPolicyButton } from "./AgentPolicies";
+import type { FormReviewFinding } from "../../supabase/functions/analyze-result/form-identity";
 import toast from "react-hot-toast";
 import { supabase } from "../lib/supabase";
 import { assignedPuId, REGISTERED_PARTIES, resultMathValid } from "../lib/resultCapture";
@@ -227,6 +228,7 @@ export default function ResultCapture() {
   const [imagePreview, setImagePreview] = useState<string>("");
   const [aiProvider, setAiProvider] = useState<string | null>(null);
   const [scanError, setScanError] = useState("");
+  const [formReview, setFormReview] = useState<FormReviewFinding[]>([]);
   const [scanSucceeded, setScanSucceeded] = useState(false);
   const [verifiedScanKey, setVerifiedScanKey] = useState<string>();
   const scanMatchesSelection = scanSucceeded && verifiedScanKey === submissionKey;
@@ -240,6 +242,7 @@ export default function ResultCapture() {
 
   const scanImage = async (file: File) => {
     setScanError("");
+    setFormReview([]);
     setScanSucceeded(false);
     setStep("scanning");
 
@@ -280,6 +283,7 @@ export default function ResultCapture() {
           aiNotes: data.results.aiNotes || "",
         }));
         setAiProvider(data.ai_used || null);
+        setFormReview(data.form_review ?? []);
         setVerifiedScanKey(submissionKey);
         setScanSucceeded(true);
         toast.success("Image analyzed successfully!");
@@ -851,21 +855,32 @@ export default function ResultCapture() {
               </div>
 
               <div className="p-4 flex-1 overflow-y-auto space-y-4">
-                {results.election_title && (
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
-                    <dt className="font-semibold">Election</dt>
-                    <dd>{results.election_title}</dd>
-                    <dt className="font-semibold">LGA</dt>
-                    <dd>{results.local_government_area || "Not read"}</dd>
-                    <dt className="font-semibold">Ward</dt>
-                    <dd>{results.registration_area || "Not read"}</dd>
-                    {results.polling_unit_code && (
-                      <>
-                        <dt className="font-semibold">PU code</dt>
-                        <dd>{results.polling_unit_code}</dd>
-                      </>
-                    )}
-                  </dl>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
+                  <dt className="font-semibold">Election</dt>
+                  <dd>{results.election_title || "Not read"}</dd>
+                  <dt className="font-semibold">State</dt>
+                  <dd>{results.state || "Not read"}</dd>
+                  <dt className="font-semibold">LGA</dt>
+                  <dd>{results.local_government_area || "Not read"}</dd>
+                  <dt className="font-semibold">Ward</dt>
+                  <dd>{results.registration_area || "Not read"}</dd>
+                  <dt className="font-semibold">Polling unit</dt>
+                  <dd>{results.polling_unit || "Not read"}</dd>
+                  <dt className="font-semibold">PU code</dt>
+                  <dd>{results.polling_unit_code || "Not read"}</dd>
+                </dl>
+                {formReview.some(({ kind }) => kind === "mismatch") && (
+                  <div
+                    role="status"
+                    className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+                  >
+                    {formReview
+                      .filter(({ kind }) => kind === "mismatch")
+                      .map(({ field, message }) => (
+                        <p key={field}>{message}</p>
+                      ))}
+                    <p className="mt-1 font-medium">You can continue and submit.</p>
+                  </div>
                 )}
                 {results.aiNotes && (
                   <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 p-3 rounded-lg flex items-start gap-2 text-sm">

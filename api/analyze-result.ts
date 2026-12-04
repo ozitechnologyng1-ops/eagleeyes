@@ -9,7 +9,7 @@ export default async function handler(req: any, res: any) {
   const token = req.headers?.["x-agent-session"];
   if (typeof token !== "string" || !sessionPattern.test(token))
     return res.status(401).json({ error: "Sign in to scan a result" });
-  const { imageBase64, mimeType } = req.body || {};
+  const { imageBase64, mimeType, electionType } = req.body || {};
   if (
     typeof imageBase64 !== "string" ||
     imageBase64.length > 4_000_004 ||
@@ -29,7 +29,11 @@ export default async function handler(req: any, res: any) {
         "x-agent-session": token,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ imageBase64, mimeType }),
+      body: JSON.stringify({
+        imageBase64,
+        mimeType,
+        ...(typeof electionType === "string" && electionType.length <= 32 ? { electionType } : {}),
+      }),
       signal: AbortSignal.timeout(58_000),
     });
     const data = await upstream.json().catch(() => null);

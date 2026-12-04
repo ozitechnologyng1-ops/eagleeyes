@@ -12,11 +12,14 @@ import {
 } from "../lib/agentAuth";
 import { sendRegistrationSms } from "../lib/smsService";
 import { readAgentSession, SESSION_CHANGED_EVENT, SESSION_KEY } from "../lib/agentSession";
+import type { FormReviewFinding } from "../../supabase/functions/analyze-result/form-identity";
 import {
   parseResultVenueStatus,
   type ResultVenueReading,
   type ResultVenueStatus,
 } from "../lib/resultVenue";
+
+type ResultAnalysis = { results: any; ai_used?: string; form_review?: FormReviewFinding[] };
 
 export type Role = "national_admin" | "state_admin" | "lga_admin" | "ward_admin" | "pu_agent";
 
@@ -193,10 +196,7 @@ interface AppState {
   addLocation: (location: Omit<Location, "id">) => void;
   updateLocation: (id: string, updates: Partial<Location>) => void;
   getDescendantLocations: (locationId: string) => Location[];
-  analyzeResultImage: (
-    file: File,
-    electionType: string,
-  ) => Promise<{ results: any; ai_used?: string }>;
+  analyzeResultImage: (file: File, electionType: string) => Promise<ResultAnalysis>;
   votersPage: number;
   isLoadingVoters: boolean;
   fetchVotersPage: (
@@ -1564,10 +1564,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     await refreshElectionStats();
   };
 
-  const analyzeResultImage = async (
-    file: File,
-    electionType: string,
-  ): Promise<{ results: any; ai_used?: string }> => {
+  const analyzeResultImage = async (file: File, electionType: string): Promise<ResultAnalysis> => {
     try {
       if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
         throw new Error("Choose a JPEG, PNG, or WebP photo.");
@@ -1616,7 +1613,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       };
       const token = readAgentSession()?.token;
       if (!token) throw new Error("Sign in before scanning a result.");
-      const { data, error } = await supabase.functions.invoke("analyze-result", {
+      const { data, error } = await supabase.functions.invoke<ResultAnalysis>("analyze-result", {
         headers: { "x-agent-session": token },
         body: {
           imageBase64: await fileToBase64(scanFile),
@@ -1631,7 +1628,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         throw new Error(details?.error || "Image analysis failed. Retry with the same photo.");
       }
       if (!data?.results) throw new Error("Image analysis returned no results. Retry this photo.");
-      return { results: data.results, ai_used: data.ai_used };
+      return data;
     } catch (err: any) {
       console.error("AI analysis failed:", err instanceof Error ? err.name : "UnknownError");
       throw err;

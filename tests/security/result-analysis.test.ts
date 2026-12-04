@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import {
   normalizeCe8aCode,
-  validateCe8aAssignment,
+  reviewCe8aAssignment,
 } from "../../supabase/functions/analyze-result/form-identity";
 import {
   createAnalyzeResultHandler,
@@ -13,39 +13,42 @@ const imageBase64 = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc
   "base64",
 );
 
-it("matches the printed CE8A code and election without requiring an exact polling-unit name", () => {
-  const assignment = { code: "24-01-07-017", state: "Lagos", lga: "AGEGE", ward: "KEKE" };
+it("matches the code in the photographed EC8A despite padding, punctuation and OCR place variants", () => {
+  const assigned = "24-08-07-023";
   const form = {
     election_title: "2023 GOVERNORSHIP ELECTION",
-    state: "Lagos State",
-    local_government_area: "Agege",
-    registration_area: "Keke",
-    polling_unit_code: "024-1-7-017",
-    polling_unit: "A name with different spelling",
+    state: "LAGOS",
+    local_government_area: "Eti Osa",
+    registration_area: "ADO / LANGBASA",
+    polling_unit_code: "024-08-07-023",
+    polling_unit: "1, IDOWU BAALE STR. OFF ADO RD. OKEIRA KEKERE",
   };
-  expect(normalizeCe8aCode(form.polling_unit_code)).toBe(assignment.code);
-  expect(validateCe8aAssignment(form, "governorship", assignment)).toBeNull();
+  expect(normalizeCe8aCode(form.polling_unit_code)).toBe(assigned);
+  expect(normalizeCe8aCode("024 – 8 / 7 − 23")).toBe(assigned);
+  expect(normalizeCe8aCode("024 08 07 023")).toBe(assigned);
+  expect(normalizeCe8aCode("024-000-07-023")).toBeNull();
+  expect(reviewCe8aAssignment(form, "governorship", assigned)).toEqual([]);
+
   expect(
-    validateCe8aAssignment(
-      { ...form, polling_unit_code: "24-01-07-018" },
-      "governorship",
-      assignment,
-    ),
-  ).toMatch(/doesn’t match your polling unit/);
+    reviewCe8aAssignment({ ...form, polling_unit_code: "24-08-07-024" }, "presidential", assigned),
+  ).toEqual([
+    {
+      kind: "mismatch",
+      field: "election",
+      message: "Scanned election: Governorship. Selected election: Presidential.",
+    },
+    {
+      kind: "mismatch",
+      field: "polling_unit",
+      message: "Scanned code: 24-08-07-024. Assigned code: 24-08-07-023.",
+    },
+  ]);
   expect(
-    validateCe8aAssignment(
-      { ...form, registration_area: "Other ward" },
-      "governorship",
-      assignment,
-    ),
-  ).toMatch(/doesn’t match your polling unit/);
-  expect(validateCe8aAssignment(form, "presidential", assignment)).toMatch(
-    /doesn’t match your selection/,
-  );
-  expect(
-    validateCe8aAssignment({ ...form, polling_unit_code: null }, "governorship", assignment),
-  ).toMatch(/couldn’t read the polling-unit code/);
+    reviewCe8aAssignment({ ...form, polling_unit_code: null }, "governorship", assigned),
+  ).toMatchObject([{ kind: "unverified", field: "polling_unit" }]);
+  expect(reviewCe8aAssignment(form, undefined, assigned)).toEqual([]);
 });
+
 const result = {
   number_of_voters_on_register: 100,
   number_of_accredited_voters: 80,
@@ -116,7 +119,7 @@ describe("Supabase result analysis", () => {
     });
   });
 
-  it("does not retry an AI provider when the polling-unit assignment check fails", async () => {
+  it("returns scanned values even when the assignment lookup fails", async () => {
     const fetcher = vi.fn().mockResolvedValue(
       Response.json({
         output: [{ content: [{ type: "output_text", text: JSON.stringify(result) }] }],
@@ -131,9 +134,50 @@ describe("Supabase result analysis", () => {
       },
     );
     const response = await handler(request());
-    expect(response.status).toBe(503);
-    expect(await response.json()).toMatchObject({ reason: "assignment_unavailable" });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      results: { number_of_valid_votes: 78 },
+      form_review: [{ kind: "unverified", field: "polling_unit" }],
+    });
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns scan results with a non-blocking side-by-side code difference", async () => {
+    const form = {
+      ...result,
+      polling_unit_code: "024-08-07-024",
+      election_title: "2023 GOVERNORSHIP ELECTION",
+      state: "LAGOS",
+      registration_area: "ADO/LANGBASA/BADORE",
+    };
+    const fetcher = vi.fn().mockResolvedValue(
+      Response.json({
+        output: [{ content: [{ type: "output_text", text: JSON.stringify(form) }] }],
+      }),
+    );
+    const handler = createAnalyzeResultHandler(
+      authorized,
+      () => "test",
+      fetcher as typeof fetch,
+      async (_, scanned) => reviewCe8aAssignment(scanned, "governorship", "24-08-07-023"),
+    );
+    const response = await handler(request());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      results: {
+        polling_unit_code: form.polling_unit_code,
+        election_title: form.election_title,
+        state: form.state,
+        registration_area: form.registration_area,
+      },
+      form_review: [
+        {
+          kind: "mismatch",
+          field: "polling_unit",
+          message: "Scanned code: 24-08-07-024. Assigned code: 24-08-07-023.",
+        },
+      ],
+    });
   });
 
   it("rejects unauthorized and invalid image requests before provider calls", async () => {

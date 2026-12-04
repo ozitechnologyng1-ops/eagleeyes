@@ -49,6 +49,7 @@ describe("legacy result scan URL", () => {
         body: {
           imageBase64: "ZmFrZQ==",
           mimeType: "image/jpeg",
+          electionType: "governorship",
         },
       },
       res,
@@ -61,6 +62,7 @@ describe("legacy result scan URL", () => {
     expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({
       imageBase64: "ZmFrZQ==",
       mimeType: "image/jpeg",
+      electionType: "governorship",
     });
     expect(JSON.stringify(fetcher.mock.calls[0][1])).not.toContain("OPENAI");
   });
