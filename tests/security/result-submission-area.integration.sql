@@ -109,5 +109,20 @@ END $$;
 DO $$ BEGIN
   IF (SELECT count(*) FROM eagle_security.result_venue_checks WHERE submission_area IS NOT NULL) <> 1
     THEN RAISE EXCEPTION 'Rollback lost stored area'; END IF;
+  IF (SELECT count(*) FROM election_results) <> 4
+    THEN RAISE EXCEPTION 'Rollback changed election results'; END IF;
+  IF to_regprocedure('public.list_pu_result_uploads_with_area(text,text,integer,timestamptz,uuid)') IS NOT NULL
+    OR to_regprocedure('public.submit_result_with_location(jsonb,jsonb)') IS NOT NULL
+    THEN RAISE EXCEPTION 'Area endpoints are still available'; END IF;
 END $$;
+SET ROLE anon;
+DO $$ BEGIN
+  IF (SELECT venue_status FROM public.list_pu_result_uploads('governorship','all',24,NULL,NULL))
+    IS DISTINCT FROM 'outside_venue'
+    THEN RAISE EXCEPTION 'The original radius status is unavailable after rollback'; END IF;
+END $$;
+SET fixture.role = 'pu_agent';
+INSERT INTO election_results (polling_units_id,election_type,agent_id,state_id)
+VALUES ('101','state_house','00000000-0000-4000-8000-000000000001',24);
+RESET ROLE;
 SELECT 'Upload area, permission checks, fallback states and rollback passed' AS verification;

@@ -30,14 +30,12 @@ function PolicyContent({ policy }: { policy: Policy }) {
               What is kept
             </h2>
             <p className="mt-2">
-              Eagle Eye keeps the check outcome and, for uploads outside the radius, an approximate
-              area when one can be matched to the Lagos polling-unit register. National
-              administrators and authorized Lagos administrators within their jurisdictions can
-              review these details. The separate device location reading is discarded during
-              submission. The credit ledger records the qualifying result, agent, polling unit,
-              election, amount and time to reconcile credits and prevent duplicate awards, including
-              when a result is replaced. Uploaded photos may contain camera metadata supplied by the
-              device.
+              Eagle Eye keeps the check outcome for national administrators and authorized Lagos
+              administrators to review within their jurisdictions. The separate device location
+              reading is discarded during submission. The credit ledger records the qualifying
+              result, agent, polling unit, election, amount and time to reconcile credits and
+              prevent duplicate awards, including when a result is replaced. Uploaded photos may
+              contain camera metadata supplied by the device.
             </p>
           </section>
           <section aria-labelledby="location-questions">

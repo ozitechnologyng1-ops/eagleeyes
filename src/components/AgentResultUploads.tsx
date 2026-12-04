@@ -35,7 +35,6 @@ type Upload = {
   polling_unit_code: string | null;
   uploaded_at: string;
   venue_status: string;
-  submission_area?: string | null;
   state_id: number;
   state_name: string;
 };
@@ -86,15 +85,9 @@ export default function AgentResultUploads({ national }: { national: boolean }) 
       p_before_at: cursor?.uploaded_at ?? null,
       p_before_id: cursor?.result_id ?? null,
     };
-    const loadUploads = async () => {
-      const report = await supabase
-        .rpc("list_pu_result_uploads_with_area", args)
-        .abortSignal(controller.signal);
-      return report.error?.code === "PGRST202" && !controller.signal.aborted
-        ? supabase.rpc("list_pu_result_uploads", args).abortSignal(controller.signal)
-        : report;
-    };
-    loadUploads()
+    void Promise.resolve(
+      supabase.rpc("list_pu_result_uploads", args).abortSignal(controller.signal),
+    )
       .then(({ data, error }) => {
         if (controller.signal.aborted) return;
         setResponse({
@@ -219,7 +212,7 @@ export default function AgentResultUploads({ national }: { national: boolean }) 
           tabIndex={0}
           className="overflow-x-auto"
         >
-          <table className="w-full min-w-[44rem] text-left text-sm">
+          <table className="w-full min-w-[34rem] text-left text-sm">
             <thead className="bg-gray-50 text-gray-700">
               <tr>
                 <th scope="col" className="px-3 py-2">
@@ -238,9 +231,6 @@ export default function AgentResultUploads({ national }: { national: boolean }) 
                 </th>
                 <th scope="col" className="px-3 py-2">
                   Location status
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Upload area
                 </th>
               </tr>
             </thead>
@@ -276,11 +266,6 @@ export default function AgentResultUploads({ national }: { national: boolean }) 
                       >
                         {checkApplies ? resultVenueLabel(status) : "Lagos only"}
                       </span>
-                    </td>
-                    <td className="px-3 py-2">
-                      {status === "outside_venue"
-                        ? row.submission_area || "Area not recorded"
-                        : "—"}
                     </td>
                   </tr>
                 );
