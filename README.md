@@ -57,4 +57,8 @@ On environments that previously enabled approximate upload areas, apply `supabas
 
 The **Result uploads** tab is at the top of Agent Management. Authorized administrators can also open `/agents?view=result-uploads` directly.
 
+Lagos polling-unit agents can leave a review of up to 500 characters on the Verify screen. The review is saved with the result in a private table and appears in the **PU review** column for administrators within scope. Apply `supabase/security/16-result-upload-review.forward.sql` before deploying the frontend. The companion rollback disables the review endpoints and preserves saved comments.
+
+After a successful Lagos upload, the ward collation pop-up shows the RACC venue for the agent's assigned ward from the [INEC Lagos directory](https://inecnigeria.org/documents/resources/rac/LAGOS.pdf). The dashboard's expandable **Ward collation centre** panel uses the same lookup. Ward codes are matched to the polling-unit register. The directory has no venue for Yaba/Igbobi, so agents are directed to their ward coordinator. Agents should confirm the current venue with that coordinator before travelling.
+
 The scanner reads the EC8A election heading, state, LGA, registration area, polling-unit name and the four printed polling-unit code boxes. It compares the normalized code with the agent’s assigned unit and compares the election heading with the selection. A readable difference is shown alongside the selected or assigned value and the agent can continue. The result table still enforces assignment and uniqueness independently.

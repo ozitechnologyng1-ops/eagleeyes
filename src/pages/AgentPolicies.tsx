@@ -38,6 +38,15 @@ function PolicyContent({ policy }: { policy: Policy }) {
               contain camera metadata supplied by the device.
             </p>
           </section>
+          <section aria-labelledby="polling-unit-reviews">
+            <h2 id="polling-unit-reviews" className="text-base font-semibold text-gray-900">
+              Polling-unit reviews
+            </h2>
+            <p className="mt-2">
+              A comment you choose to send is kept with the result for authorized administrators
+              within their jurisdictions.
+            </p>
+          </section>
           <section aria-labelledby="location-questions">
             <h2 id="location-questions" className="text-base font-semibold text-gray-900">
               Questions and corrections

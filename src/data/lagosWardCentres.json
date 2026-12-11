@@ -1,0 +1,1122 @@
+{
+  "24-01-01": {
+    "ward": "ISALE/IDIMANGORO",
+    "lga": "AGEGE",
+    "venue": "ANWAR-UL-ISLAM COLLEGE",
+    "page": 1
+  },
+  "24-01-02": {
+    "ward": "ILORO/ONIPETESI",
+    "lga": "AGEGE",
+    "venue": "ST. JOSEPH COMM. HIGH SCH.ILORO",
+    "page": 1
+  },
+  "24-01-03": {
+    "ward": "ONIWAYA/PAPA-UKU",
+    "lga": "AGEGE",
+    "venue": "SALVATION ARMY PRY. SCHOOL",
+    "page": 1
+  },
+  "24-01-04": {
+    "ward": "AGBOTIKUYO/DOPEMU",
+    "lga": "AGEGE",
+    "venue": "IBUKUN-OLU PRY. SCHOOL",
+    "page": 1
+  },
+  "24-01-05": {
+    "ward": "OYEWOLE/PAPA ASHAFA",
+    "lga": "AGEGE",
+    "venue": "STATE HIGH SCHOOL,ONEWOLE",
+    "page": 1
+  },
+  "24-01-06": {
+    "ward": "OKEKOTO",
+    "lga": "AGEGE",
+    "venue": "ST.PETERS BLESSED PRY. SCH. OKEKOTE",
+    "page": 1
+  },
+  "24-01-07": { "ward": "KEKE", "lga": "AGEGE", "venue": "DAIRY FARM SECONDARY SCHOLL", "page": 1 },
+  "24-01-08": {
+    "ward": "DAROCHA",
+    "lga": "AGEGE",
+    "venue": "ANWAR-ISLAM PRY. SCH.GUINESS ROAD",
+    "page": 1
+  },
+  "24-01-09": {
+    "ward": "TABON TABON/OKO OBA",
+    "lga": "AGEGE",
+    "venue": "METHODIST PRY. SCH. METHODIST PRY. SCH. TABONTABON- OKO-OBA",
+    "page": 1
+  },
+  "24-01-10": {
+    "ward": "ORILE AGEGE/OKO OBA",
+    "lga": "AGEGE",
+    "venue": "ORILE AGEGE COMMUNITY HIGH SCH. OGUNDELE",
+    "page": 1
+  },
+  "24-01-11": {
+    "ward": "ISALE ODO",
+    "lga": "AGEGE",
+    "venue": "GOVERNMENT COLLEGE ALAABA",
+    "page": 1
+  },
+  "24-02-01": {
+    "ward": "AGO HAUSA",
+    "lga": "AJEROMI/IFELODUN",
+    "venue": "L.A. PRY. SCH",
+    "page": 1
+  },
+  "24-02-02": {
+    "ward": "AWODI-ORA",
+    "lga": "AJEROMI/IFELODUN",
+    "venue": "AWODI-ORA SEC.SCH.",
+    "page": 1
+  },
+  "24-02-03": {
+    "ward": "WILMER",
+    "lga": "AJEROMI/IFELODUN",
+    "venue": "IBAFON PRY. SCH.",
+    "page": 1
+  },
+  "24-02-04": {
+    "ward": "OLODI",
+    "lga": "AJEROMI/IFELODUN",
+    "venue": "L.A PRY. SCH. OSHO DRIVE",
+    "page": 1
+  },
+  "24-02-05": { "ward": "TOLU", "lga": "AJEROMI/IFELODUN", "venue": "L.A PRY SCH 11", "page": 1 },
+  "24-02-06": {
+    "ward": "TEMIDIRE I",
+    "lga": "AJEROMI/IFELODUN",
+    "venue": "OJOKU HIGH SCH.",
+    "page": 1
+  },
+  "24-02-07": {
+    "ward": "OJO ROAD",
+    "lga": "AJEROMI/IFELODUN",
+    "venue": "L.A PRY SCH OJO ROAD",
+    "page": 1
+  },
+  "24-02-08": {
+    "ward": "LAYENI",
+    "lga": "AJEROMI/IFELODUN",
+    "venue": "GASKIYA SNR SEC SCH.",
+    "page": 1
+  },
+  "24-02-09": {
+    "ward": "ALABA ORO",
+    "lga": "AJEROMI/IFELODUN",
+    "venue": "OLANIYONU PRY. SCH.",
+    "page": 1
+  },
+  "24-02-10": {
+    "ward": "MOSAFEJO",
+    "lga": "AJEROMI/IFELODUN",
+    "venue": "OLADIPO PRY SCH.",
+    "page": 1
+  },
+  "24-02-11": {
+    "ward": "TEMIDIRE II",
+    "lga": "AJEROMI/IFELODUN",
+    "venue": "ALAKOTO PRY.SCH.",
+    "page": 1
+  },
+  "24-03-01": {
+    "ward": "SHASHA/AKOWONJO",
+    "lga": "ALIMOSHO",
+    "venue": "ABATI PRY SCH.",
+    "page": 2
+  },
+  "24-03-02": {
+    "ward": "EGBEDA/ALIMOSHO",
+    "lga": "ALIMOSHO",
+    "venue": "EBENEZER PRY.SCH",
+    "page": 2
+  },
+  "24-03-03": {
+    "ward": "IDIMU/ISHERI OLOFIN",
+    "lga": "ALIMOSHO",
+    "venue": "LG. PRY. SCH. IDIMU",
+    "page": 2
+  },
+  "24-03-04": {
+    "ward": "IKOTUN/IJEGUN",
+    "lga": "ALIMOSHO",
+    "venue": "GOVT TECH COLL.IKOTUN",
+    "page": 2
+  },
+  "24-03-05": { "ward": "EGBE/AGODO", "lga": "ALIMOSHO", "venue": "MUSLIM COLL. EGBE", "page": 2 },
+  "24-03-06": {
+    "ward": "IGANDO/EGAN",
+    "lga": "ALIMOSHO",
+    "venue": "COMM.GRAM SCH IGANDO",
+    "page": 2
+  },
+  "24-03-07": {
+    "ward": "IPAJA NORTH",
+    "lga": "ALIMOSHO",
+    "venue": "ST. ANDREW PRY. SCH.",
+    "page": 2
+  },
+  "24-03-08": {
+    "ward": "IPAJA SOUTH",
+    "lga": "ALIMOSHO",
+    "venue": "ALIMOSHO GRAMM SCH.",
+    "page": 2
+  },
+  "24-03-09": {
+    "ward": "AYOBO/IJON VILLAGE (CAMP DAVID)",
+    "lga": "ALIMOSHO",
+    "venue": "SALVATION ARMY PRY.SCH.",
+    "page": 2
+  },
+  "24-03-10": {
+    "ward": "PLEASURE/OKE-ODO",
+    "lga": "ALIMOSHO",
+    "venue": "ALAGUNTAN PRY. SCH",
+    "page": 2
+  },
+  "24-03-11": {
+    "ward": "ABULE-EGBA/ABORU/MEIRAN/ALAGBADO",
+    "lga": "ALIMOSHO",
+    "venue": "AFRICA CHURCH PRY.SCH.",
+    "page": 2
+  },
+  "24-04-01": {
+    "ward": "AMUWO-ODOFIN HOUSING ESTATE, MILE 2",
+    "lga": "AMUWO-ODOFIN",
+    "venue": "UNITY PRY SCH/ESTH.",
+    "page": 2
+  },
+  "24-04-02": { "ward": "FESTAC 1", "lga": "AMUWO-ODOFIN", "venue": "FESTAC COLLEGE", "page": 2 },
+  "24-04-03": {
+    "ward": "FESTAC II",
+    "lga": "AMUWO-ODOFIN",
+    "venue": "5TH AVENUE PRY.SCH.",
+    "page": 2
+  },
+  "24-04-04": {
+    "ward": "KIRIKIRI",
+    "lga": "AMUWO-ODOFIN",
+    "venue": "DR. LUCAS MEM. PRY.SCH.",
+    "page": 2
+  },
+  "24-04-05": { "ward": "AMUWO", "lga": "AMUWO-ODOFIN", "venue": "AMUWO GRAMMAR SCH.", "page": 2 },
+  "24-04-06": {
+    "ward": "IJEGUN",
+    "lga": "AMUWO-ODOFIN",
+    "venue": "IJEGUN EGBA PRY. SCH",
+    "page": 2
+  },
+  "24-04-07": {
+    "ward": "SATELLITE",
+    "lga": "AMUWO-ODOFIN",
+    "venue": "IJEGUN EGBA PRY. SCH",
+    "page": 2
+  },
+  "24-04-08": { "ward": "IREDE", "lga": "AMUWO-ODOFIN", "venue": "S.A PRY. SCH. IAKRE", "page": 2 },
+  "24-04-09": {
+    "ward": "IBESHE",
+    "lga": "AMUWO-ODOFIN",
+    "venue": "L.A PRY. SCH. IBESHE",
+    "page": 2
+  },
+  "24-04-10": {
+    "ward": "IGBOLOGUN",
+    "lga": "AMUWO-ODOFIN",
+    "venue": "L.A PRY. SCH. IGBOLOGUN",
+    "page": 2
+  },
+  "24-04-11": {
+    "ward": "FESTAC III",
+    "lga": "AMUWO-ODOFIN",
+    "venue": "3RD AVE, PRY SCH, FESTAC",
+    "page": 2
+  },
+  "24-05-01": {
+    "ward": "APAPA I (MARINE RD. & ENVIRONS)",
+    "lga": "APAPA",
+    "venue": "APAPA LOCAL GOVERNMENT,SECRETARIAT",
+    "page": 2
+  },
+  "24-05-02": {
+    "ward": "APAPA II (LIVERPOOL RD. AND ENVIRONS)",
+    "lga": "APAPA",
+    "venue": "UNITED XTIAN SECONDARY SCHOOL",
+    "page": 2
+  },
+  "24-05-03": {
+    "ward": "APAPA III (CREEK RD. TINCAN/SNAKE ISLAND",
+    "lga": "APAPA",
+    "venue": "UNITED XTIAN PRIMARY SCHOOL",
+    "page": 2
+  },
+  "24-05-04": {
+    "ward": "APAPA IV (PELEWURA CRESCENT AND ENVIRONS)",
+    "lga": "APAPA",
+    "venue": "APAPA PRY. SCH.",
+    "page": 2
+  },
+  "24-05-05": {
+    "ward": "IJORA-OLOYE",
+    "lga": "APAPA",
+    "venue": "IJORE- OLOYE PRY. SCH.",
+    "page": 2
+  },
+  "24-05-06": {
+    "ward": "OLODAN ST. OLOJOWOU ST/ALH.DOGO OLATOKUNBO ST. IGANMU",
+    "lga": "APAPA",
+    "venue": "DAVID SALVAGE PRY.SCH.",
+    "page": 2
+  },
+  "24-05-07": {
+    "ward": "GASKIYA & ENVIRONS",
+    "lga": "APAPA",
+    "venue": "BADIA PRY. SCH.",
+    "page": 2
+  },
+  "24-05-08": {
+    "ward": "AFOLABI ALASIA STR. AND ENVIRONS",
+    "lga": "APAPA",
+    "venue": "ST. THERESA PRY. SCH.",
+    "page": 2
+  },
+  "24-05-09": {
+    "ward": "MALU ROAD AND ENVIRONS",
+    "lga": "APAPA",
+    "venue": "ANGLICAN PRY. SCH.",
+    "page": 2
+  },
+  "24-05-10": {
+    "ward": "SARI AND ENVIRONS",
+    "lga": "APAPA",
+    "venue": "IREPODUN PRY. SCH.",
+    "page": 2
+  },
+  "24-06-01": { "ward": "POSUKOH", "lga": "BADAGRY", "venue": "BADAGRY PRY. SCH.", "page": 3 },
+  "24-06-02": {
+    "ward": "AWHANJIGOH",
+    "lga": "BADAGRY",
+    "venue": "METHODIST HIGH SCH BAG.",
+    "page": 3
+  },
+  "24-06-03": { "ward": "IBEREKO", "lga": "BADAGRY", "venue": "L.A PRY. SCH. IBEREKO", "page": 3 },
+  "24-06-04": { "ward": "APA", "lga": "BADAGRY", "venue": "L.A PRY APA", "page": 3 },
+  "24-06-05": {
+    "ward": "KETA-EAST",
+    "lga": "BADAGRY",
+    "venue": "KANKON SEC SCH. KANKON",
+    "page": 3
+  },
+  "24-06-06": { "ward": "IWORO GBANKO", "lga": "BADAGRY", "venue": "AGN PRY.SCH IWORO", "page": 3 },
+  "24-06-07": {
+    "ward": "AJIDO",
+    "lga": "BADAGRY",
+    "venue": "IWORO AJIDO HIGH SCH. AJIDO",
+    "page": 3
+  },
+  "24-06-08": {
+    "ward": "ILOGBO-ARAROMI",
+    "lga": "BADAGRY",
+    "venue": "ARAROMI/ILOGBO SEC SCH OKO AFO",
+    "page": 3
+  },
+  "24-06-09": { "ward": "IKOGA", "lga": "BADAGRY", "venue": "IKOGA GAMM. SCH. IKOGA", "page": 3 },
+  "24-06-10": { "ward": "AJARA", "lga": "BADAGRY", "venue": "AJARA GRAMM. SCH. AJARA", "page": 3 },
+  "24-06-11": {
+    "ward": "IYA-AFIN",
+    "lga": "BADAGRY",
+    "venue": "METHIODIST PRY. SCH TOHON",
+    "page": 3
+  },
+  "24-07-01": { "ward": "ETITA/EBODE", "lga": "EPE", "venue": "L.G PRY. SCH. EPE", "page": 3 },
+  "24-07-02": { "ward": "LAGBADE", "lga": "EPE", "venue": "L.G PRY. EREPOTO", "page": 3 },
+  "24-07-03": {
+    "ward": "POPO-OBA",
+    "lga": "EPE",
+    "venue": "ST. MICHEAL ANGLICAN SCH.EPE",
+    "page": 3
+  },
+  "24-07-04": { "ward": "OKE-BALOGUN", "lga": "EPE", "venue": "A.U.D. PRY. SCH.EPE", "page": 3 },
+  "24-07-05": { "ward": "AJAGANABE", "lga": "EPE", "venue": "EPE GIRLS HIGH SCH. EPE", "page": 3 },
+  "24-07-06": { "ward": "ISE/IGBOGUN", "lga": "EPE", "venue": "L.G PRY. SCH. ISE", "page": 3 },
+  "24-07-07": {
+    "ward": "ORIBA/LADABA",
+    "lga": "EPE",
+    "venue": "COMMUNITY HIGH SCH. ORIBA",
+    "page": 3
+  },
+  "24-07-08": { "ward": "ABOMITI", "lga": "EPE", "venue": "L.G PRY.SCH. EMINA", "page": 3 },
+  "24-07-09": { "ward": "AGBOWA", "lga": "EPE", "venue": "L.G PRY. SCH. AGBOWA", "page": 3 },
+  "24-07-10": {
+    "ward": "AGBOWA IKOSI",
+    "lga": "EPE",
+    "venue": "BAPTIST PRY.SCH. AGBOWA",
+    "page": 3
+  },
+  "24-07-11": { "ward": "AGO OWU", "lga": "EPE", "venue": "OTA PRY. SCH. OTA", "page": 3 },
+  "24-07-12": { "ward": "ORUGBO", "lga": "EPE", "venue": "ANGLICAN PRY.SCH. AJEBO", "page": 3 },
+  "24-07-13": { "ward": "ILARA", "lga": "EPE", "venue": "COMMUNITY HIGH SCH. IGBOYE", "page": 3 },
+  "24-07-14": { "ward": "IBONWON", "lga": "EPE", "venue": "NAZARETH COLLEGE IBOGUN", "page": 3 },
+  "24-07-15": {
+    "ward": "ODORAGUNSIN",
+    "lga": "EPE",
+    "venue": "R.C.M SCH. OKEMOGBA MOJODA",
+    "page": 3
+  },
+  "24-07-16": { "ward": "POKA", "lga": "EPE", "venue": "PODUNA SEC. SCH. POKA", "page": 3 },
+  "24-07-17": {
+    "ward": "ODOMOLA",
+    "lga": "EPE",
+    "venue": "COMMUNITY HIGH SCH IRAL- OKE",
+    "page": 3
+  },
+  "24-07-18": { "ward": "EJIRIN", "lga": "EPE", "venue": "LOFI OGUNMODE COLLEGE", "page": 3 },
+  "24-07-19": { "ward": "ITOIKIN", "lga": "EPE", "venue": "R.C.M. SCH ITOIKIN", "page": 3 },
+  "24-08-01": {
+    "ward": "VICTORIA ISLAND I",
+    "lga": "ETI-OSA",
+    "venue": "GOVT. COLL. VICTORIA ISLAND",
+    "page": 4
+  },
+  "24-08-02": {
+    "ward": "VICTORIA ISLAND II",
+    "lga": "ETI-OSA",
+    "venue": "KURAMO COLLEGE, VICTORIA ISLAND",
+    "page": 4
+  },
+  "24-08-03": {
+    "ward": "ILASAN HOUSING ESTATE",
+    "lga": "ETI-OSA",
+    "venue": "MAYEGUN PRY. SCH. MAYEGUN",
+    "page": 4
+  },
+  "24-08-04": {
+    "ward": "LEKKI/IKATE AND ENVIRONS",
+    "lga": "ETI-OSA",
+    "venue": "IKOTA PRY. SCH. IKOTA",
+    "page": 4
+  },
+  "24-08-05": {
+    "ward": "ILADO/ETI-OSA AND ENVIRONS",
+    "lga": "ETI-OSA",
+    "venue": "JAMAT ISLAMIYA PRY.SCH. IGBOEFON",
+    "page": 4
+  },
+  "24-08-06": { "ward": "AJAH/SANGOTEDO", "lga": "ETI-OSA", "venue": "OLOMU PRY. SCH.", "page": 4 },
+  "24-08-07": {
+    "ward": "ADO/LANGBASA/BADORE",
+    "lga": "ETI-OSA",
+    "venue": "ADO PRY. SCH. ADO",
+    "page": 4
+  },
+  "24-08-08": {
+    "ward": "IKOYI I",
+    "lga": "ETI-OSA",
+    "venue": "ST. GEORGE'S PRY. SCH. FALOMO",
+    "page": 4
+  },
+  "24-08-09": { "ward": "IKOYI II", "lga": "ETI-OSA", "venue": "IRETI PRY. SCH IKOYI", "page": 4 },
+  "24-08-10": {
+    "ward": "OBALENDE",
+    "lga": "ETI-OSA",
+    "venue": "ST. GREGORY'S COLL. OBALENDE",
+    "page": 4
+  },
+  "24-09-01": { "ward": "IBEJU I", "lga": "IBEJU/LEKKI", "venue": "IBEJU HIGH SCHOOL", "page": 4 },
+  "24-09-02": { "ward": "IBEJU II", "lga": "IBEJU/LEKKI", "venue": "R.C.M. AYETEJU", "page": 4 },
+  "24-09-03": { "ward": "ORIMEDU I", "lga": "IBEJU/LEKKI", "venue": "R.C.M. ORIMEDU", "page": 4 },
+  "24-09-04": {
+    "ward": "ORIMEDU II",
+    "lga": "IBEJU/LEKKI",
+    "venue": "ST PETERS SCH MAGBO-ALADE",
+    "page": 4
+  },
+  "24-09-05": {
+    "ward": "ORIMEDU III",
+    "lga": "IBEJU/LEKKI",
+    "venue": "F.A.O. SCHOOL IDADO",
+    "page": 4
+  },
+  "24-09-06": { "ward": "IWEREKUN I", "lga": "IBEJU/LEKKI", "venue": "C.H.S. LAKOWE", "page": 4 },
+  "24-09-07": {
+    "ward": "IWEREKUN II",
+    "lga": "IBEJU/LEKKI",
+    "venue": "L.G SCHOOL,BOGIJE",
+    "page": 4
+  },
+  "24-09-08": { "ward": "LEKKI I", "lga": "IBEJU/LEKKI", "venue": "C.H.S. LEKKI", "page": 4 },
+  "24-09-09": { "ward": "LEKKI II", "lga": "IBEJU/LEKKI", "venue": "C.H.S. IDOTUN", "page": 4 },
+  "24-09-10": {
+    "ward": "SIRIWON/IGBEKODO I",
+    "lga": "IBEJU/LEKKI",
+    "venue": "10 UPE SCH. SIRIWON",
+    "page": 4
+  },
+  "24-09-11": {
+    "ward": "SIRIWON/IGBEKODO II",
+    "lga": "IBEJU/LEKKI",
+    "venue": "R.C.M. IDATA",
+    "page": 4
+  },
+  "24-10-01": { "ward": "IJAYE", "lga": "IFAKO-IJAYE", "venue": "KARAOLE PRI. SCHOOL", "page": 5 },
+  "24-10-02": {
+    "ward": "OLD IFAKO/KARAOLE",
+    "lga": "IFAKO-IJAYE",
+    "venue": "AFRICAN CHURCH MODEL COLLEGE",
+    "page": 5
+  },
+  "24-10-03": {
+    "ward": "NEW IFAKO/OYEMEKUN",
+    "lga": "IFAKO-IJAYE",
+    "venue": "COKER PRIMARY SCHOOL",
+    "page": 5
+  },
+  "24-10-04": {
+    "ward": "FAGBA/AKUTE ROAD",
+    "lga": "IFAKO-IJAYE",
+    "venue": "IJU GRAMMAR SCH.",
+    "page": 5
+  },
+  "24-10-05": {
+    "ward": "IJU ISAGA",
+    "lga": "IFAKO-IJAYE",
+    "venue": "IJU STATION PRY.SCH.IJU",
+    "page": 5
+  },
+  "24-10-06": {
+    "ward": "IJU-OBAWOLE",
+    "lga": "IFAKO-IJAYE",
+    "venue": "OGUNDIMU PRY. SCH.",
+    "page": 5
+  },
+  "24-10-07": {
+    "ward": "PAMADA/ABULE-EGBA",
+    "lga": "IFAKO-IJAYE",
+    "venue": "PROGRESS COLLEGE (STATE HIGH SCH.",
+    "page": 5
+  },
+  "24-10-08": {
+    "ward": "IJAIYE/OJOKORO",
+    "lga": "IFAKO-IJAYE",
+    "venue": "EBENEZER PRY SCH.",
+    "page": 5
+  },
+  "24-10-09": {
+    "ward": "IJAIYE/AGBADO/KOLLINGTON",
+    "lga": "IFAKO-IJAYE",
+    "venue": "IJAIYE OJOKORO HIGH SCH.",
+    "page": 5
+  },
+  "24-10-10": {
+    "ward": "ALAKUKO/KOLLINGTON",
+    "lga": "IFAKO-IJAYE",
+    "venue": "SAVIOUR PRY. SCH. ALAKUHO",
+    "page": 5
+  },
+  "24-10-11": {
+    "ward": "AJEGUNLE/AKINDE/ANIMASHAUN",
+    "lga": "IFAKO-IJAYE",
+    "venue": "GBELEYI PRY. SCH.",
+    "page": 5
+  },
+  "24-11-01": {
+    "ward": "ANIFOWOSHE/IKEJA",
+    "lga": "IKEJA",
+    "venue": "ANIFOWOSHE PRY. SCH.",
+    "page": 5
+  },
+  "24-11-02": {
+    "ward": "OJODU/AGIDINGBI/OMOLE",
+    "lga": "IKEJA",
+    "venue": "AGIDIGBI TECHIACL COLLEGE",
+    "page": 5
+  },
+  "24-11-03": {
+    "ward": "ALAUSA/OREGUN/OLUSOSUN",
+    "lga": "IKEJA",
+    "venue": "ST. PETERS PRY. SCH.",
+    "page": 5
+  },
+  "24-11-04": {
+    "ward": "AIRPORT/ONIPETESI/ONILEKERE",
+    "lga": "IKEJA",
+    "venue": "STATE PRY. SCH.",
+    "page": 5
+  },
+  "24-11-05": {
+    "ward": "IPODO/SERIKI ARO",
+    "lga": "IKEJA",
+    "venue": "TOKUNBO ALLI PRY. SCH.",
+    "page": 5
+  },
+  "24-11-06": {
+    "ward": "ADEKUNLE VILL./ADENIYI JONES/OGBA",
+    "lga": "IKEJA",
+    "venue": "OGBA GRAMMAR. SCH",
+    "page": 5
+  },
+  "24-11-07": { "ward": "OKE-IRA/AGUDA", "lga": "IKEJA", "venue": "OKE-IRA PRY SCH.", "page": 5 },
+  "24-11-08": {
+    "ward": "ONIGBONGBO/MILITARY CANTONMENT",
+    "lga": "IKEJA",
+    "venue": "G.R.A PRY.SCH.",
+    "page": 5
+  },
+  "24-11-09": {
+    "ward": "GRA/POLICE BARRACKS",
+    "lga": "IKEJA",
+    "venue": "CENTRAL PRY SCH.",
+    "page": 5
+  },
+  "24-11-10": {
+    "ward": "WASIMI/OPEBI/ALLEN",
+    "lga": "IKEJA",
+    "venue": "BOLA MEMORIAL PRY. SCH.",
+    "page": 5
+  },
+  "24-12-01": { "ward": "ISELE I", "lga": "IKORODU", "venue": "UNITED HIGH SCH.", "page": 6 },
+  "24-12-02": { "ward": "ISELE II", "lga": "IKORODU", "venue": "WOMEN TRAINING CENTRE", "page": 6 },
+  "24-12-03": {
+    "ward": "ISELE III",
+    "lga": "IKORODU",
+    "venue": "JAMATUL ISLAMIYA PRY SCH.",
+    "page": 6
+  },
+  "24-12-04": { "ward": "AGA/IJIMU", "lga": "IKORODU", "venue": "ANGLICAN PRY.SCH.", "page": 6 },
+  "24-12-05": { "ward": "IPAKODO", "lga": "IKORODU", "venue": "L.G. PRY. SCH.", "page": 6 },
+  "24-12-06": { "ward": "IMOTA 1", "lga": "IKORODU", "venue": "L.G. PRY. SCH.", "page": 6 },
+  "24-12-07": {
+    "ward": "IMOTA II",
+    "lga": "IKORODU",
+    "venue": "ST. JOHN'S ANG. PRY. SCH.",
+    "page": 6
+  },
+  "24-12-08": { "ward": "ISIU", "lga": "IKORODU", "venue": "L.G. PRY. SCH.", "page": 6 },
+  "24-12-09": { "ward": "IGBOGBO I", "lga": "IKORODU", "venue": "METHODIST PRY. SCH.", "page": 6 },
+  "24-12-10": {
+    "ward": "IGBOGBO II",
+    "lga": "IKORODU",
+    "venue": "UAMC(ELEJA) PRY. SCH.",
+    "page": 6
+  },
+  "24-12-11": { "ward": "BAIYEKU/ORETA", "lga": "IKORODU", "venue": "L.G. PRY. SCH.", "page": 6 },
+  "24-12-12": { "ward": "IBESHE", "lga": "IKORODU", "venue": "METHODIST PRY. SCH.", "page": 6 },
+  "24-12-13": { "ward": "IJEDE J", "lga": "IKORODU", "venue": "L.G READUNG ROOM", "page": 6 },
+  "24-12-14": { "ward": "IJEDE II", "lga": "IKORODU", "venue": "ANWAR ISLAM PRY. SCH.", "page": 6 },
+  "24-12-15": {
+    "ward": "AGURA/IPONMI",
+    "lga": "IKORODU",
+    "venue": "METHODIST PRY. SCH.",
+    "page": 6
+  },
+  "24-12-16": { "ward": "ODOGUNYAN", "lga": "IKORODU", "venue": "Z.I PRY. SCH.", "page": 6 },
+  "24-12-17": {
+    "ward": "ERIKORODU",
+    "lga": "IKORODU",
+    "venue": "AFRICA BETHEL PRY SCH",
+    "page": 6
+  },
+  "24-12-18": { "ward": "AGBALA", "lga": "IKORODU", "venue": "ESTATE PRY. SCH.", "page": 6 },
+  "24-12-19": {
+    "ward": "OLORUNDA/IGBAGA",
+    "lga": "IKORODU",
+    "venue": "ST SAVIOUR'S ANG. PRY. SCH.",
+    "page": 6
+  },
+  "24-13-01": {
+    "ward": "OWORONSHOKI",
+    "lga": "KOSOFE",
+    "venue": "MUSLIM MISSION PRY SCH.OWORONSHO",
+    "page": 6
+  },
+  "24-13-02": {
+    "ward": "IFAKO/SOLUYI",
+    "lga": "KOSOFE",
+    "venue": "IFAKO COMP. HIGH SCH IFAKO",
+    "page": 6
+  },
+  "24-13-03": {
+    "ward": "ANTHONY/AJAO ESTATE/MENDE/MARYLAND",
+    "lga": "KOSOFE",
+    "venue": "ANTHONY VILLAGE HIGH SCH. ANTHONY",
+    "page": 6
+  },
+  "24-13-04": {
+    "ward": "OJOTA/OGUDU",
+    "lga": "KOSOFE",
+    "venue": "ANGLICAN PRY SCH. OGUD",
+    "page": 6
+  },
+  "24-13-05": {
+    "ward": "KETU/ALAPERE/AGIDI/ORISIGUN/KOSOFE/AJELOGO/AKANIMODO",
+    "lga": "KOSOFE",
+    "venue": "KETU PRY. HEALTH CNTRE",
+    "page": 6
+  },
+  "24-13-06": {
+    "ward": "IKOSI KETU/MILE 12/AGILITI/MAIDAN",
+    "lga": "KOSOFE",
+    "venue": "IKOSI HIGH SCH IKOSI",
+    "page": 6
+  },
+  "24-13-07": {
+    "ward": "ISHERI-OLOWO-IRA/SHANGISHA/MAGODO PHASE I & II",
+    "lga": "KOSOFE",
+    "venue": "ISHERI COMM. SCH. ISHERI",
+    "page": 6
+  },
+  "24-13-08": { "ward": "AGBOYI I", "lga": "KOSOFE", "venue": "AGBOYI PRY. SCH.AGBOYI", "page": 6 },
+  "24-13-09": {
+    "ward": "AGBOYI II",
+    "lga": "KOSOFE",
+    "venue": "AGBOYI PRY. SCH.AGBOYI",
+    "page": 6
+  },
+  "24-13-10": {
+    "ward": "OWODE ONIRIN/AJEGUNLE/ODO-OGUN",
+    "lga": "KOSOFE",
+    "venue": "ANGLICAN PRY. SCH. AJEGUNLE",
+    "page": 6
+  },
+  "24-14-01": {
+    "ward": "OLOWOGBOWO/ELEGBATA",
+    "lga": "LAGOS ISLAND",
+    "venue": "OLOWOGBOWO METH. PRY.SCH.",
+    "page": 7
+  },
+  "24-14-02": {
+    "ward": "OLUWOLE",
+    "lga": "LAGOS ISLAND",
+    "venue": "ST. PAUL'S PRY.SCH. BREADFRUIT ST.",
+    "page": 7
+  },
+  "24-14-03": {
+    "ward": "IDUMOTA/OKE",
+    "lga": "LAGOS ISLAND",
+    "venue": "ANSAR-UD-DEEN PRY. SCH. SANUSI OLUSI",
+    "page": 7
+  },
+  "24-14-04": {
+    "ward": "OJU-OTO",
+    "lga": "LAGOS ISLAND",
+    "venue": "HOLY TRINITY SCH. EBUTE-ERO",
+    "page": 7
+  },
+  "24-14-05": {
+    "ward": "OKO-AWO",
+    "lga": "LAGOS ISLAND",
+    "venue": "ST PATRICK'S CATH. SCH. IDUMOTA ST.",
+    "page": 7
+  },
+  "24-14-06": {
+    "ward": "AGARAWU/OBADINA",
+    "lga": "LAGOS ISLAND",
+    "venue": "ZUMURATU UL-ISLAMIYA TAWALU BELLO ST.",
+    "page": 7
+  },
+  "24-14-07": {
+    "ward": "IDUNTAFA",
+    "lga": "LAGOS ISLAND",
+    "venue": "ISALE-EKO GRAMM. SCH. OROYINYIN ST",
+    "page": 7
+  },
+  "24-14-08": {
+    "ward": "ILUPESI",
+    "lga": "LAGOS ISLAND",
+    "venue": "KING-ADO HIGH SCH OJO-GIWA ST.",
+    "page": 7
+  },
+  "24-14-09": {
+    "ward": "ISALE-AGBEDE",
+    "lga": "LAGOS ISLAND",
+    "venue": "ST JOHN'S PRY.SCH. AROLOYA ST.",
+    "page": 7
+  },
+  "24-14-10": {
+    "ward": "OLOSUN",
+    "lga": "LAGOS ISLAND",
+    "venue": "CHRIST CHURCH CATH. SCH.BROAD ST",
+    "page": 7
+  },
+  "24-14-11": {
+    "ward": "OLUSHI/KAKAWA",
+    "lga": "LAGOS ISLAND",
+    "venue": "ANG. GIRLS SEMINARY SCH.BEOAD ST",
+    "page": 7
+  },
+  "24-14-12": {
+    "ward": "POPO-AGUDA",
+    "lga": "LAGOS ISLAND",
+    "venue": "HOLY CROSS CATH. SCH. OIL- MILL ST",
+    "page": 7
+  },
+  "24-14-13": {
+    "ward": "ANIKANTAMO",
+    "lga": "LAGOS ISLAND",
+    "venue": "ANWAR ISLAM (AMADAIYA PRY. SCH. OLUSI",
+    "page": 7
+  },
+  "24-14-14": {
+    "ward": "OKO-FAJI",
+    "lga": "LAGOS ISLAND",
+    "venue": "ANWAR-UL-DEEN PRY. SCH. OKEPOPO",
+    "page": 7
+  },
+  "24-14-15": {
+    "ward": "EIYEKOLE",
+    "lga": "LAGOS ISLAND",
+    "venue": "ST STEPHEN PRY SCH.WAEC, A/ADELE",
+    "page": 7
+  },
+  "24-14-16": {
+    "ward": "ONIKAN",
+    "lga": "LAGOS ISLAND",
+    "venue": "EREKO METH. PRY SCH. BECKLEY ST.",
+    "page": 7
+  },
+  "24-14-17": {
+    "ward": "SANDGROUSE",
+    "lga": "LAGOS ISLAND",
+    "venue": "ARAROMI PRY.SCH. MOLONEY ST.",
+    "page": 7
+  },
+  "24-14-18": {
+    "ward": "EPETEDO",
+    "lga": "LAGOS ISLAND",
+    "venue": "ADE-OSHODI PRY SCH. TAPA ST.",
+    "page": 7
+  },
+  "24-14-19": {
+    "ward": "LAFIAJI/EBUTE",
+    "lga": "LAGOS ISLAND",
+    "venue": "DOLPHIN HIGH SCH. ST SAVIOUR STR",
+    "page": 7
+  },
+  "24-15-01": {
+    "ward": "OTTO/IDDO",
+    "lga": "LAGOS MAINLAND",
+    "venue": "OTTO PRY. SCH. OTTO",
+    "page": 8
+  },
+  "24-15-02": {
+    "ward": "EPETEDO",
+    "lga": "LAGOS MAINLAND",
+    "venue": "MARYWOOD GRAMMAR SCH APAPA ROAD",
+    "page": 8
+  },
+  "24-15-03": {
+    "ward": "OLALEYE VILLAGE",
+    "lga": "LAGOS MAINLAND",
+    "venue": "JUBRIL MARTINS EME. GRAMM. SCH. IPONRI",
+    "page": 8
+  },
+  "24-15-04": {
+    "ward": "MAROKO/EBUTE METTA",
+    "lga": "LAGOS MAINLAND",
+    "venue": "ADEKUNLE ANG.PRY.SCH. MAKOKO",
+    "page": 8
+  },
+  "24-15-05": {
+    "ward": "OYINGBO MARKET/EBUTE METTA",
+    "lga": "LAGOS MAINLAND",
+    "venue": "KADARA GRAMMAR SCH.",
+    "page": 8
+  },
+  "24-15-06": {
+    "ward": "GLOVER/EBUTE METTA",
+    "lga": "LAGOS MAINLAND",
+    "venue": "ST JUDES PRY SCH. ABUTE METTA",
+    "page": 8
+  },
+  "24-15-07": {
+    "ward": "OKO-BABA",
+    "lga": "LAGOS MAINLAND",
+    "venue": "A.U.D PRY SCH. OSHOLAKE",
+    "page": 8
+  },
+  "24-15-08": {
+    "ward": "OYADIRAN ESTATE/ABULE-OJA",
+    "lga": "LAGOS MAINLAND",
+    "venue": "BIRREL AVENUE HIGH SCH.",
+    "page": 8
+  },
+  "24-15-09": {
+    "ward": "ALAGOMEJI",
+    "lga": "LAGOS MAINLAND",
+    "venue": "ONIKE GIRL'S HIGH SCH ONIKE",
+    "page": 8
+  },
+  "24-15-10": {
+    "ward": "IWAYA",
+    "lga": "LAGOS MAINLAND",
+    "venue": "ST DIMINIC PRY. SCH. YABA",
+    "page": 8
+  },
+  "24-15-11": { "ward": "YABA/IGBOBI", "lga": "LAGOS MAINLAND", "venue": null, "page": 8 },
+  "24-16-01": {
+    "ward": "ALAKARA",
+    "lga": "MUSHIN",
+    "venue": "KAJOLA HEALTH CENTRE, AYONUGA ST.",
+    "page": 8
+  },
+  "24-16-02": {
+    "ward": "IDI-ORO/ODI-OLOWU",
+    "lga": "MUSHIN",
+    "venue": "ST MICHEAL PRY SCH. ABIODUN ST",
+    "page": 8
+  },
+  "24-16-03": {
+    "ward": "BABALOSA",
+    "lga": "MUSHIN",
+    "venue": "MUSLIM MISSION PRY SCH. SHOKUNBI",
+    "page": 8
+  },
+  "24-16-04": {
+    "ward": "OJUWOYE",
+    "lga": "MUSHIN",
+    "venue": "N.U.D PRY.SCH. AYANTUGA ST",
+    "page": 8
+  },
+  "24-16-05": {
+    "ward": "ILUPEJU",
+    "lga": "MUSHIN",
+    "venue": "KOSSY BETHEL PRY SCH. AJENIFU STR. ILUPEJU",
+    "page": 8
+  },
+  "24-16-06": {
+    "ward": "OLATEJU",
+    "lga": "MUSHIN",
+    "venue": "ADELEYE PRY SCH. DAMENGORO STR.",
+    "page": 8
+  },
+  "24-16-07": {
+    "ward": "KAYODE/FADEYI",
+    "lga": "MUSHIN",
+    "venue": "MAJOLATE PRY SCH. MAJOLAYE STR. KAYODE",
+    "page": 8
+  },
+  "24-16-08": {
+    "ward": "MUSHIN/ATEWOLARA",
+    "lga": "MUSHIN",
+    "venue": "NEW CITY PRY SCH. PALM AVENUE",
+    "page": 8
+  },
+  "24-16-09": {
+    "ward": "PAPA-AJAO",
+    "lga": "MUSHIN",
+    "venue": "OLISA PRY SCH. OLISA STR.",
+    "page": 8
+  },
+  "24-16-10": {
+    "ward": "ILASAMAJA",
+    "lga": "MUSHIN",
+    "venue": "ARCH. BISH AGGEY MEMORIAL SEC. SCH. SUBERU BANIRE STR.",
+    "page": 8
+  },
+  "24-16-11": {
+    "ward": "BABALOSA/IDI-ARABA",
+    "lga": "MUSHIN",
+    "venue": "EKO BYO'S HIGH SCH.LABINJO STR.",
+    "page": 8
+  },
+  "24-16-12": {
+    "ward": "IDI-ARABA",
+    "lga": "MUSHIN",
+    "venue": "ST PAUL'S ANG. PRY SCH. ALAKARA",
+    "page": 8
+  },
+  "24-16-13": {
+    "ward": "ITIRE",
+    "lga": "MUSHIN",
+    "venue": "A.U.D PRY SCH. BESIDE ITERI POLICE STATION",
+    "page": 8
+  },
+  "24-16-14": {
+    "ward": "ILUPEJU INDUSTRIAL ESTATE",
+    "lga": "MUSHIN",
+    "venue": "ILUPEJI SEC. SCH. EMMANUEL STR. ILUPEJI",
+    "page": 8
+  },
+  "24-17-01": { "ward": "OJO TOWN", "lga": "OJO", "venue": "ST MICHAEL'S PRY. SCH", "page": 9 },
+  "24-17-02": { "ward": "OKOKOMAIKO", "lga": "OJO", "venue": "FOA PRY. SCH OKOKOMAIKO", "page": 9 },
+  "24-17-03": {
+    "ward": "AJANGBADI",
+    "lga": "OJO",
+    "venue": "AGANJUAKA PRY. SCH. KEMBERI",
+    "page": 9
+  },
+  "24-17-04": {
+    "ward": "IJANIKIN",
+    "lga": "OJO",
+    "venue": "ANGLICAN PRY. SCH. IJANIKIN",
+    "page": 9
+  },
+  "24-17-05": { "ward": "IBA", "lga": "OJO", "venue": "L.A PRY. SCH. IBA", "page": 9 },
+  "24-17-06": { "ward": "ILOGBO", "lga": "OJO", "venue": "ILOGBO PRY. SCH. ILOGBO", "page": 9 },
+  "24-17-07": { "ward": "IREWE", "lga": "OJO", "venue": "OSOLU SEC. SCH. IREWE", "page": 9 },
+  "24-17-08": {
+    "ward": "TAFI",
+    "lga": "OJO",
+    "venue": "SALVATION ARMY PRY. SCH. OLOMOTMETA",
+    "page": 9
+  },
+  "24-17-09": { "ward": "ETEGBIN", "lga": "OJO", "venue": "L.A PRY. SCH.ETEGBIN", "page": 9 },
+  "24-17-10": { "ward": "IDOLUWO", "lga": "OJO", "venue": "ST. MARY PRY. SCH. IDOLUWO", "page": 9 },
+  "24-17-11": { "ward": "SABO", "lga": "OJO", "venue": "SABO ONIBA PRY. SCH.", "page": 9 },
+  "24-18-01": {
+    "ward": "OSHODI/BOLADE",
+    "lga": "OSHODI/ISOLO",
+    "venue": "OWOSENI PRY. SCH.",
+    "page": 9
+  },
+  "24-18-02": {
+    "ward": "ORILE-OSHODI",
+    "lga": "OSHODI/ISOLO",
+    "venue": "WESLEY PRY. SCH.",
+    "page": 9
+  },
+  "24-18-03": { "ward": "ISOLO", "lga": "OSHODI/ISOLO", "venue": "A.U.D. PRY. SCH.", "page": 9 },
+  "24-18-04": {
+    "ward": "AJAO ESTATE",
+    "lga": "OSHODI/ISOLO",
+    "venue": "AJAO ESTATE PRY. SCH.",
+    "page": 9
+  },
+  "24-18-05": {
+    "ward": "ILASAMAJA",
+    "lga": "OSHODI/ISOLO",
+    "venue": "KUSORU PRY. SCH.",
+    "page": 9
+  },
+  "24-18-06": {
+    "ward": "MAFOLUKU",
+    "lga": "OSHODI/ISOLO",
+    "venue": "ST. PAUL PRY. SCH.",
+    "page": 9
+  },
+  "24-18-07": { "ward": "SOGUNLE", "lga": "OSHODI/ISOLO", "venue": "AGO-OWU PRY. SCH.", "page": 9 },
+  "24-18-08": {
+    "ward": "SOGUNLE/ALASIA",
+    "lga": "OSHODI/ISOLO",
+    "venue": "EWU PRY. SCH.",
+    "page": 9
+  },
+  "24-18-09": {
+    "ward": "OKOTA",
+    "lga": "OSHODI/ISOLO",
+    "venue": "AJUMONI GRAMMAR SCH.",
+    "page": 9
+  },
+  "24-18-10": {
+    "ward": "ISHAGATEDO",
+    "lga": "OSHODI/ISOLO",
+    "venue": "MEPTROPOLITAN CELLEGE",
+    "page": 9
+  },
+  "24-18-11": {
+    "ward": "OKE-AFA/EJIGBO",
+    "lga": "OSHODI/ISOLO",
+    "venue": "EJIGBO HIGH SCH.",
+    "page": 9
+  },
+  "24-19-01": { "ward": "ONIPANU", "lga": "SOMOLU", "venue": "AGNUBAIDE PRY. SCH.", "page": 9 },
+  "24-19-02": {
+    "ward": "PALMGROVE/IJEBUTEDO",
+    "lga": "SOMOLU",
+    "venue": "WRIGHT MEM. PRY. SCH.",
+    "page": 9
+  },
+  "24-19-03": { "ward": "ALADE", "lga": "SOMOLU", "venue": "ODUNLADE PRY. SCH.", "page": 9 },
+  "24-19-04": { "ward": "BAJULAIYE", "lga": "SOMOLU", "venue": "OKE META PRY. SCH.", "page": 9 },
+  "24-19-05": {
+    "ward": "MAFOWOKU/PEDRO",
+    "lga": "SOMOLU",
+    "venue": "MAHARUF-DEEN PRY. SCH.",
+    "page": 9
+  },
+  "24-19-06": {
+    "ward": "LAD-LAK/BARIGA",
+    "lga": "SOMOLU",
+    "venue": "LAD-LAK PRY. SCH.",
+    "page": 9
+  },
+  "24-19-07": { "ward": "ILAJE/AKOKA", "lga": "SOMOLU", "venue": "IDOWU PRY. SCH.", "page": 9 },
+  "24-19-08": {
+    "ward": "IGBOBI/FADEYI",
+    "lga": "SOMOLU",
+    "venue": "IGBOB I JNR HIGH SCH.",
+    "page": 9
+  },
+  "24-19-09": {
+    "ward": "FOLA AGORO/BAJULAIYE/IGBARI-AKOKA",
+    "lga": "SOMOLU",
+    "venue": "MODUPE PRY SCH.",
+    "page": 9
+  },
+  "24-19-10": {
+    "ward": "GBAGADA PHASE I OBANIKORO/PEDRO",
+    "lga": "SOMOLU",
+    "venue": "SAVIOUR PRY. SCH.",
+    "page": 9
+  },
+  "24-19-11": {
+    "ward": "GBAGADA PHASE II /BARIGA/APELEHIN",
+    "lga": "SOMOLU",
+    "venue": "GBAGADA PRY. SCH.",
+    "page": 9
+  },
+  "24-19-12": {
+    "ward": "ABULE-OKUTA/ILAJE/BARIGA",
+    "lga": "SOMOLU",
+    "venue": "EVA ADELAJA SCH.",
+    "page": 9
+  },
+  "24-20-01": { "ward": "ORILE", "lga": "SURULERE", "venue": "CENTRAL PRY. SCH.", "page": 10 },
+  "24-20-02": { "ward": "AGUDA", "lga": "SURULERE", "venue": "ENITAN PRY. SCH.AGUDA", "page": 10 },
+  "24-20-03": {
+    "ward": "IJESHATEDO",
+    "lga": "SURULERE",
+    "venue": "SANYA GRAMMAR SCH. IJESHATEDO",
+    "page": 10
+  },
+  "24-20-04": {
+    "ward": "AKINHANMI/COLE",
+    "lga": "SURULERE",
+    "venue": "LAGOS ANG. GIRLS SCH. AKINHANMI",
+    "page": 10
+  },
+  "24-20-05": {
+    "ward": "YABA/OJUELEGBA",
+    "lga": "SURULERE",
+    "venue": "NATHAN PRY. SCH. YABA",
+    "page": 10
+  },
+  "24-20-06": {
+    "ward": "IGBAJA/STADIUM",
+    "lga": "SURULERE",
+    "venue": "STADIUM HIGH SCH. SURULERE",
+    "page": 10
+  },
+  "24-20-07": {
+    "ward": "SHITTA/OGUNLANA DRIVE",
+    "lga": "SURULERE",
+    "venue": "ANSAR-UD-DEEN GRAM. SCH.",
+    "page": 10
+  },
+  "24-20-08": {
+    "ward": "ADENIRAN/OGUNSANYA",
+    "lga": "SURULERE",
+    "venue": "PROGRESSIVE PRY. SCH.",
+    "page": 10
+  },
+  "24-20-09": {
+    "ward": "IPONRI HOUSING ESTATE/ERIC MOORE",
+    "lga": "SURULERE",
+    "venue": "ERIC MOORE HIGH SCH.",
+    "page": 10
+  },
+  "24-20-10": { "ward": "COKER", "lga": "SURULERE", "venue": "COKER PRY. SCH.", "page": 10 },
+  "24-20-11": { "ward": "ITIRE", "lga": "SURULERE", "venue": "ERINOSHO PRY. SCH.", "page": 10 },
+  "24-20-12": { "ward": "IKATE", "lga": "SURULERE", "venue": "AKANJI PRY. SCH.", "page": 10 }
+}

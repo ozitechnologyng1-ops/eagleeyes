@@ -13,6 +13,8 @@ import { useApp } from "../context/AppContext";
 import { cn } from "../lib/utils";
 import { useNavigate } from "react-router-dom";
 import { AgentPolicyButton } from "./AgentPolicies";
+import { WardCollationDialog } from "../components/WardCollation";
+import { pollingUnitReviewMaxLength } from "../lib/lagosWardCentres";
 import type { FormReviewFinding } from "../../supabase/functions/analyze-result/form-identity";
 import toast from "react-hot-toast";
 import { supabase } from "../lib/supabase";
@@ -71,6 +73,8 @@ export default function ResultCapture() {
   const [submissionCheckVersion, setSubmissionCheckVersion] = useState(0);
   const [selectedElection, setSelectedElection] = useState("");
   const submissionKey = JSON.stringify([user?.id, selectedPu, selectedElection]);
+  const [reviewDraft, setReviewDraft] = useState<{ key: string; comment: string }>();
+  const pollingUnitReview = reviewDraft?.key === submissionKey ? reviewDraft.comment : "";
   const [venueCheck, setVenueCheck] = useState<{
     key: string;
     status: ResultVenueStatus | "checking" | "unavailable";
@@ -421,9 +425,11 @@ export default function ResultCapture() {
         },
         imageFile,
         venueReading,
+        offersVenueCheck ? pollingUnitReview.trim() : undefined,
       );
       setSubmittedVenueStatus(venueStatus);
       setVenueCheck(undefined);
+      setReviewDraft(undefined);
       setStep("success");
     } catch (error: any) {
       if (error?.code === "23505") {
@@ -431,6 +437,12 @@ export default function ResultCapture() {
         setStep("select_election");
         toast.error(
           "A result already exists for this polling unit and election. Delete your original upload or contact an admin before replacing it.",
+        );
+        return;
+      }
+      if (error?.code === "PGRST202" && pollingUnitReview.trim()) {
+        toast.error(
+          "Polling-unit reviews are temporarily unavailable. Your comment is still here.",
         );
         return;
       }
@@ -1051,6 +1063,34 @@ export default function ResultCapture() {
               </div>
 
               <div className="p-4 border-t border-gray-100 bg-gray-50 rounded-b-xl">
+                {offersVenueCheck && (
+                  <div className="mb-4 space-y-2">
+                    <label
+                      htmlFor="polling-unit-review"
+                      className="block text-sm font-semibold text-gray-900"
+                    >
+                      Polling-unit review{" "}
+                      <span className="font-normal text-gray-600">(optional)</span>
+                    </label>
+                    <textarea
+                      id="polling-unit-review"
+                      value={pollingUnitReview}
+                      disabled={isSubmitting}
+                      maxLength={pollingUnitReviewMaxLength}
+                      onChange={(event) =>
+                        setReviewDraft({ key: submissionKey, comment: event.target.value })
+                      }
+                      rows={3}
+                      aria-describedby="polling-unit-review-help"
+                      placeholder="How did voting and counting go at your polling unit?"
+                      className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
+                    />
+                    <p id="polling-unit-review-help" className="text-xs text-gray-600">
+                      Share what went smoothly or any issues for your authorized admins. Up to{" "}
+                      {pollingUnitReviewMaxLength} characters.
+                    </p>
+                  </div>
+                )}
                 <button
                   onClick={handleSubmit}
                   disabled={isSubmitting}
@@ -1080,6 +1120,7 @@ export default function ResultCapture() {
                   : `Upload location: ${resultVenueLabel(submittedVenueStatus ?? "not_checked")}.`}
               </p>
             )}
+            {offersVenueCheck && <WardCollationDialog pollingUnitCode={user?.puid} />}
             <button
               onClick={() => navigate("/dashboard")}
               className="bg-[#004d25] text-white font-semibold py-3 px-8 rounded-lg hover:bg-[#006331] transition-colors"

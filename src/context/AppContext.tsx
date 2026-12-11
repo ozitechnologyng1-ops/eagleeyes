@@ -186,6 +186,7 @@ interface AppState {
     data: any,
     imageFile: File | null,
     venueReading?: ResultVenueReading,
+    pollingUnitReview?: string,
   ) => Promise<ResultVenueStatus | undefined>;
   deleteResult: (id: string) => Promise<void>;
   clearElectionResults: (electionType: string) => Promise<void>;
@@ -1437,6 +1438,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     data: any,
     imageFile: File | null,
     venueReading?: ResultVenueReading,
+    pollingUnitReview?: string,
   ) => {
     try {
       const { data: existing, error: lookupError } = await supabase
@@ -1498,7 +1500,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       };
 
       let venueStatus: ResultVenueStatus | undefined;
-      if (user?.role === "pu_agent" && venueReading && imageUrl) {
+      if (pollingUnitReview) {
+        const { data: savedStatus, error } = await supabase.rpc("submit_result_with_review", {
+          p_result: insertData,
+          p_review: pollingUnitReview,
+          p_reading: imageUrl ? (venueReading ?? null) : null,
+        });
+        if (error) throw error;
+        venueStatus = parseResultVenueStatus(savedStatus);
+      } else if (user?.role === "pu_agent" && venueReading && imageUrl) {
         const { data: saved, error } = await supabase
           .from("election_results")
           .insert({ ...insertData, venue_reading: venueReading })

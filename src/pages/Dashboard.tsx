@@ -1,6 +1,8 @@
 import { AGENT_PUBLIC_COLUMNS } from "../lib/agentAuth";
 import React, { useState, useEffect } from "react";
 import { useApp, roleHierarchy, Agent, Location, Role } from "../context/AppContext";
+import { WardCollationDetails } from "../components/WardCollation";
+import { offersResultVenueCheck } from "../lib/resultVenue";
 import {
   Users,
   Target,
@@ -282,6 +284,9 @@ export default function Dashboard() {
 
       {(user.role === "pu_agent" || user.role === "ward_admin") && (
         <AgentQuickActions user={user} />
+      )}
+      {offersResultVenueCheck(user.role, user.stateId) && (
+        <WardCollationDetails pollingUnitCode={user.puid} />
       )}
 
       <div className="flex border-b border-gray-200 overflow-x-auto">
