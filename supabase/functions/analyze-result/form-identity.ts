@@ -24,14 +24,9 @@ export function normalizeCe8aCode(value: unknown): string | null {
   return codes.map((code, index) => String(code).padStart(index === 3 ? 3 : 2, "0")).join("-");
 }
 
-export function reviewCe8aAssignment(
-  form: Record<string, unknown>,
-  selection: unknown,
-  assignmentCode?: string | null,
-): FormReviewFinding[] {
-  const findings: FormReviewFinding[] = [];
+export function readCe8aElection(form: Record<string, unknown>) {
   const title = typeof form.election_title === "string" ? form.election_title : "";
-  const election = /\bgovernorship\b/i.test(title)
+  return /\bgovernorship\b/i.test(title)
     ? "governorship"
     : /\bpresidential\b/i.test(title)
       ? "presidential"
@@ -42,6 +37,15 @@ export function reviewCe8aAssignment(
           : /\bhouse\s+of\s+assembly\b/i.test(title)
             ? "state_house"
             : null;
+}
+
+export function reviewCe8aAssignment(
+  form: Record<string, unknown>,
+  selection: unknown,
+  assignmentCode?: string | null,
+): FormReviewFinding[] {
+  const findings: FormReviewFinding[] = [];
+  const election = readCe8aElection(form);
 
   if (typeof selection === "string" && Object.hasOwn(electionTitles, selection)) {
     if (!election) {

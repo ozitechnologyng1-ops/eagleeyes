@@ -35,13 +35,14 @@ import {
 } from "../lib/greenApi";
 import { supabase } from "../lib/supabase";
 import { sendTestSms, getSmsStatus, type SmsResult } from "../lib/smsService";
+import { Ec8aWhatsAppSetup } from "./Ec8aWhatsAppSetup";
 
 export const WhatsAppConfig: React.FC = () => {
   const { user } = useApp();
   const stateId = user?.stateId || 24; // Default to Lagos (24) or user's assigned state
 
   const [activeTab, setActiveTab] = useState<
-    "settings" | "sms" | "ai" | "earnings" | "pool" | "groups"
+    "settings" | "sms" | "ai" | "earnings" | "pool" | "groups" | "ec8a"
   >("settings");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -662,6 +663,16 @@ export const WhatsAppConfig: React.FC = () => {
 
       {/* Tabs */}
       <div className="flex overflow-x-auto border-b border-gray-200 gap-2">
+        {user?.role === "state_admin" && user.stateId && (
+          <button
+            type="button"
+            aria-pressed={activeTab === "ec8a"}
+            onClick={() => setActiveTab("ec8a")}
+            className={`flex cursor-pointer items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold ${activeTab === "ec8a" ? "border-[#004d25] text-[#004d25]" : "border-transparent text-gray-500 hover:text-gray-800"}`}
+          >
+            <Image className="h-4 w-4" /> Election sheets
+          </button>
+        )}
         <button
           onClick={() => setActiveTab("settings")}
           className={`px-4 py-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition cursor-pointer ${
@@ -734,6 +745,16 @@ export const WhatsAppConfig: React.FC = () => {
           Monitored Groups ({monitors.length})
         </button>
       </div>
+
+      {activeTab === "ec8a" && user?.role === "state_admin" && user.stateId && (
+        <Ec8aWhatsAppSetup
+          key={user.stateId}
+          groupMonitors={instances.filter(
+            (instance) =>
+              instance.instance_type === "group_monitor" && instance.state_id === user.stateId,
+          )}
+        />
+      )}
 
       {activeTab === "sms" && (
         <section className="max-w-2xl space-y-4 bg-white p-6 rounded-xl border border-gray-200">

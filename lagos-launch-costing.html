@@ -1,0 +1,1915 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Lagos Launch Costing · Eagle Eye</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172d26;
+        --quiet: #4d655a;
+        --forest: #0d4734;
+        --deep: #092e24;
+        --soft: #edf5ef;
+        --edge: #cfddd4;
+        --canvas: #f5f7f2;
+        --white: #fff;
+        --focus: #13774f;
+        --yellow: #f3df9c;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        font-size: 15px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button,
+      select,
+      input[type="checkbox"],
+      summary {
+        cursor: pointer;
+      }
+      strong,
+      output,
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      a {
+        color: var(--forest);
+      }
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .mast {
+        background: var(--deep);
+        color: white;
+        border-bottom: 3px solid #a8ca9f;
+      }
+      .mast-inner,
+      .shell {
+        width: min(1440px, 100% - 64px);
+        margin-inline: auto;
+      }
+      .mast-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 16px 0;
+      }
+      .brand {
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+      .workspace-note {
+        color: #d3e4d7;
+        font-size: 0.82rem;
+      }
+      .shell {
+        padding: 39px 0 55px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 290px;
+        gap: 26px 32px;
+      }
+      .intro {
+        grid-column: 1/-1;
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .lead {
+        margin: 0;
+        color: var(--quiet);
+        font-size: 0.98rem;
+      }
+      .intro h1 {
+        margin: 0 0 6px;
+        font-size: clamp(2.3rem, 5vw, 4rem);
+        line-height: 1.06;
+        font-weight: 730;
+        letter-spacing: -0.055em;
+      }
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        border: 1px solid var(--edge);
+        border-radius: 8px;
+        background: white;
+        color: var(--ink);
+        padding: 8px 12px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        border-color: #759f86;
+        background: var(--soft);
+      }
+      .primary {
+        background: var(--forest);
+        border-color: var(--forest);
+        color: white;
+      }
+      .primary:hover {
+        background: #176247;
+        color: white;
+      }
+      .small {
+        font-size: 0.82rem;
+        padding: 6px 9px;
+      }
+      .delete {
+        color: #803626;
+      }
+      .work {
+        min-width: 0;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--edge);
+        margin-bottom: 17px;
+      }
+      .tab {
+        padding: 12px 15px;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        background: none;
+        color: var(--quiet);
+        font-weight: 650;
+        min-height: 44px;
+      }
+      .tab[aria-selected="true"] {
+        color: var(--forest);
+        border-bottom-color: var(--forest);
+        background: #e9f1e9;
+        border-radius: 8px 8px 0 0;
+      }
+      .panel {
+        display: grid;
+        gap: 16px;
+      }
+      .card {
+        background: white;
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+        padding: 19px 20px;
+        min-width: 0;
+      }
+      .cardhead {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .card h2 {
+        margin: 0;
+        font-size: 1.14rem;
+        letter-spacing: -0.02em;
+      }
+      .card p {
+        margin: 0 0 12px;
+        color: var(--quiet);
+        font-size: 0.88rem;
+      }
+      .cardfoot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .sumline {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        border-top: 1px solid var(--edge);
+        padding-top: 10px;
+        margin-top: 13px;
+      }
+      .sumline output {
+        font-weight: 750;
+        color: var(--forest);
+      }
+      .info {
+        margin-left: auto;
+        position: relative;
+        font-size: 0.8rem;
+      }
+      .info summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        padding: 3px 7px;
+        min-height: 28px;
+        border-radius: 6px;
+        color: var(--forest);
+        font-weight: 650;
+      }
+      .info summary::-webkit-details-marker {
+        display: none;
+      }
+      .info summary:hover,
+      .info[open] summary {
+        background: var(--soft);
+      }
+      .info p {
+        position: absolute;
+        right: 0;
+        top: 100%;
+        width: min(300px, 72vw);
+        z-index: 4;
+        box-shadow: 0 8px 20px #13302525;
+        padding: 12px;
+        background: white;
+        border: 1px solid var(--edge);
+        border-radius: 8px;
+        margin: 4px 0 0;
+        color: var(--ink);
+      }
+      .settings {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 10px 14px;
+      }
+      .field {
+        display: grid;
+        gap: 5px;
+        align-content: start;
+      }
+      .field span {
+        font-size: 0.83rem;
+        font-weight: 620;
+        color: var(--quiet);
+      }
+      input:not([type="checkbox"]),
+      select {
+        min-width: 0;
+        width: 100%;
+        min-height: 36px;
+        border: 1px solid #aebfb4;
+        border-radius: 6px;
+        background: white;
+        color: var(--ink);
+        padding: 6px 9px;
+      }
+      input[type="number"] {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      input[type="checkbox"] {
+        width: 19px;
+        height: 19px;
+        accent-color: var(--forest);
+        vertical-align: middle;
+      }
+      input:disabled {
+        opacity: 0.62;
+        background: #f1f5f0;
+      }
+      .tablewrap {
+        overflow: auto;
+      }
+      .tablewrap:focus-visible {
+        outline-offset: 2px;
+      }
+      table {
+        width: 100%;
+        text-align: left;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+      }
+      th {
+        font-size: 0.77rem;
+        line-height: 1.25;
+        color: var(--quiet);
+        background: #f0f5ef;
+        padding: 9px 9px;
+        vertical-align: bottom;
+        font-weight: 700;
+      }
+      td {
+        padding: 8px 9px;
+        border-bottom: 1px solid #e1e9e1;
+        vertical-align: middle;
+      }
+      td:first-child {
+        font-weight: 640;
+      }
+      .right {
+        text-align: right;
+        white-space: nowrap;
+      }
+      td output {
+        white-space: nowrap;
+      }
+      td input[type="number"] {
+        min-width: 64px;
+      }
+      td input[type="text"] {
+        min-width: 125px;
+      }
+      .wide {
+        min-width: 675px;
+      }
+      .mid {
+        min-width: 530px;
+      }
+      .checkbox {
+        text-align: center;
+      }
+      .muted {
+        font-size: 0.78rem;
+        color: var(--quiet);
+      }
+      .calculation {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-left: 3px solid #8bb199;
+        background: #eff6f0;
+        font-size: 0.85rem;
+        color: #254839;
+      }
+      .calculation p:last-child {
+        margin-bottom: 0;
+      }
+      .calc-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 12px;
+      }
+      .calc-grid output {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .summary {
+        align-self: start;
+        position: sticky;
+        top: 16px;
+        min-width: 0;
+      }
+      .totalbox {
+        background: var(--deep);
+        color: #fff;
+        border: 1px solid var(--deep);
+        border-radius: 12px;
+        padding: 19px;
+      }
+      .eyebrow {
+        margin: 0;
+        color: #c6dfcc;
+        font-size: 0.8rem;
+        font-weight: 650;
+      }
+      .grand {
+        display: block;
+        font-size: clamp(1.35rem, 2.2vw, 2.15rem);
+        font-weight: 760;
+        letter-spacing: -0.045em;
+        overflow-wrap: anywhere;
+        margin: 4px 0 11px;
+      }
+      .totals {
+        border-top: 1px solid #507265;
+        margin: 0;
+        padding-top: 10px;
+      }
+      .totals div {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 4px 0;
+      }
+      .totals dt {
+        color: #d4e6d8;
+      }
+      .totals dd {
+        margin: 0;
+        text-align: right;
+        font-weight: 650;
+      }
+      .totals output {
+        overflow-wrap: anywhere;
+      }
+      .snapshot {
+        margin: 12px 0 0;
+        background: white;
+        border: 1px solid var(--edge);
+        border-radius: 10px;
+        padding: 12px 16px;
+      }
+      .snapshot div {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 5px 0;
+      }
+      .snapshot dt {
+        color: var(--quiet);
+        font-size: 0.84rem;
+      }
+      .snapshot dd {
+        margin: 0;
+        font-weight: 680;
+        text-align: right;
+      }
+      .save-note {
+        font-size: 0.78rem;
+        color: var(--quiet);
+        padding: 0 3px;
+      }
+      .small-label {
+        font-size: 0.82rem;
+        font-weight: 650;
+        color: var(--quiet);
+        margin: 0 0 7px;
+      }
+      .notice {
+        margin: 0;
+        color: #6f5219;
+        background: #fff6da;
+        border: 1px solid #e8d393;
+        border-radius: 6px;
+        padding: 9px;
+        font-size: 0.83rem;
+      }
+      .flow {
+        padding-left: 17px;
+        color: var(--quiet);
+        font-size: 0.85rem;
+      }
+      .flow li {
+        margin: 3px 0;
+      }
+      .error {
+        color: #942f25;
+        font-size: 0.83rem;
+        margin: 0;
+      }
+      @media (max-width: 1050px) {
+        .shell {
+          width: calc(100% - 40px);
+          grid-template-columns: minmax(0, 1fr) 245px;
+          gap: 22px;
+        }
+        .mast-inner {
+          width: calc(100% - 40px);
+        }
+      }
+      .section-gap {
+        margin-top: 14px;
+      }
+      .advanced {
+        margin-top: 14px;
+        border-top: 1px solid var(--edge);
+        padding-top: 12px;
+      }
+      .advanced summary {
+        cursor: pointer;
+        color: var(--forest);
+        font-size: 0.87rem;
+        font-weight: 650;
+      }
+      .advanced .settings {
+        margin-top: 12px;
+      }
+      .unit-price {
+        font-size: 1.1rem;
+        color: var(--forest);
+      }
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.87rem;
+        font-weight: 650;
+        color: var(--quiet);
+      }
+      @media (max-width: 760px) {
+        .mast-inner,
+        .shell {
+          width: calc(100% - 28px);
+        }
+        .shell {
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+          padding-top: 22px;
+        }
+        .intro {
+          align-items: start;
+          flex-direction: column;
+        }
+        .summary {
+          order: 0;
+          position: static;
+        }
+        .work {
+          order: 1;
+        }
+        .totalbox {
+          padding: 13px 15px;
+        }
+        .eyebrow,
+        .snapshot dt {
+          font-size: 0.78rem;
+        }
+        .grand {
+          font-size: 1.7rem;
+          margin-bottom: 5px;
+        }
+        .snapshot {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0 16px;
+          padding: 6px 10px;
+        }
+        .snapshot div {
+          display: block;
+        }
+        .snapshot dd {
+          text-align: left;
+        }
+        .save-note {
+          margin-block: 5px;
+        }
+        .card {
+          padding: 15px 13px;
+        }
+        .tabs {
+          margin-bottom: 12px;
+        }
+        .workspace-note {
+          font-size: 0.73rem;
+        }
+        .info p {
+          max-width: 260px;
+        }
+        .wide,
+        .mid {
+          font-size: 0.82rem;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        .shell {
+          display: block;
+          width: 100%;
+          padding: 0;
+        }
+        .mast,
+        .toolbar,
+        .tabs,
+        .info,
+        .save-note,
+        .delete,
+        .cardfoot button {
+          display: none !important;
+        }
+        .summary {
+          position: static;
+          margin: 10px 0;
+        }
+        .panel[hidden] {
+          display: grid !important;
+        }
+        .card {
+          break-inside: avoid;
+        }
+        .tablewrap {
+          overflow: visible;
+        }
+        .wide,
+        .mid {
+          min-width: 0;
+        }
+        .totalbox {
+          background: white;
+          color: #111;
+        }
+        .totalbox dt,
+        .eyebrow {
+          color: #333;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="mast-inner">
+        <div class="brand">EAGLE EYE <span class="workspace-note">/ LAGOS</span></div>
+        <span class="workspace-note">Launch planning worksheet</span>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">Lagos launch costing</h1>
+          <p class="lead">
+            Set your assumptions and see the platform and field budget update as you type.
+          </p>
+        </div>
+        <div class="toolbar">
+          <button class="btn" type="button" id="import">Open budget</button
+          ><button class="btn" type="button" id="download">Download budget</button
+          ><button class="btn primary" type="button" id="download-pdf">Download PDF</button
+          ><input type="file" id="budget-file" accept=".json,application/json" hidden />
+        </div>
+      </section>
+      <aside class="summary" aria-label="Budget summary" style="grid-column: 2; grid-row: 2">
+        <section class="totalbox">
+          <p class="eyebrow">Combined launch budget</p>
+          <output class="grand" data-out="grand"></output>
+          <dl class="totals">
+            <div>
+              <dt>Platform</dt>
+              <dd><output data-out="platform-total"></output></dd>
+            </div>
+            <div>
+              <dt>Operations</dt>
+              <dd><output data-out="operations-total"></output></dd>
+            </div>
+          </dl>
+        </section>
+        <dl class="snapshot">
+          <div>
+            <dt>Platform agents</dt>
+            <dd><output data-out="agents"></output></dd>
+          </div>
+          <div>
+            <dt>Agents budgeted for pay</dt>
+            <dd><output data-out="paid-agents"></output></dd>
+          </div>
+          <div>
+            <dt>Expected result sheets</dt>
+            <dd><output data-out="forms"></output></dd>
+          </div>
+          <div>
+            <dt>Budgeted scan attempts</dt>
+            <dd><output data-out="attempts"></output></dd>
+          </div>
+        </dl>
+        <p class="save-note" id="save-note" role="status">
+          Changes stay in this browser when local saving is available.
+        </p>
+        <p class="error" id="file-error" role="alert"></p>
+      </aside>
+      <div class="work" style="grid-column: 1; grid-row: 2">
+        <div class="tabs" role="tablist" aria-label="Budget categories">
+          <button
+            id="platform-tab"
+            class="tab"
+            type="button"
+            role="tab"
+            aria-controls="platform"
+            aria-selected="true"
+          >
+            Platform costs
+          </button>
+          <button
+            id="operations-tab"
+            class="tab"
+            type="button"
+            role="tab"
+            aria-controls="operations"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            Operations
+          </button>
+        </div>
+        <div id="platform" class="panel" role="tabpanel" aria-labelledby="platform-tab"></div>
+        <div
+          id="operations"
+          class="panel"
+          role="tabpanel"
+          aria-labelledby="operations-tab"
+          hidden
+        ></div>
+      </div>
+    </main>
+    <script>
+      "use strict";
+      const lagosRegisteredVoters = 7488633;
+      const electionNames = [
+        "Presidential",
+        "Senate",
+        "House of Representatives",
+        "Governorship",
+        "State House of Assembly",
+      ];
+
+      const initial = () => ({
+        months: 3,
+        fx: 1500,
+        platformReserve: 15,
+        opsReserve: 0,
+        levels: [
+          { name: "Polling unit", places: 13325, people: 5, paidPeople: 5, stipend: 0 },
+          { name: "Ward", places: 245, people: 5, paidPeople: 5, stipend: 0 },
+          { name: "LGA", places: 20, people: 5, paidPeople: 5, stipend: 0 },
+        ],
+        extraStaff: 0,
+        extraPaidStaff: 0,
+        extraStipend: 0,
+        payPeriods: 1,
+        platform: [
+          { name: "Supabase database & compute", rate: 125, qty: 1, currency: "USD" },
+          { name: "Vercel Pro hosting", rate: 20, qty: 1, currency: "USD" },
+          { name: "Point-in-time recovery", rate: 100, qty: 1, currency: "USD" },
+          {
+            name: "Staging, monitoring, domain & usage allowance",
+            rate: 55,
+            qty: 1,
+            currency: "USD",
+          },
+          { name: "Approved WhatsApp moderation tools", rate: 0, qty: 0, currency: "NGN" },
+        ],
+        smsRate: 11,
+        smsMessagesByLevel: [2, 2, 2, 2],
+        smsSegments: 1,
+        smsReserve: 20,
+        smsExtra: 0,
+        ai: {
+          scannersPerPu: 1,
+          attemptsPerAgent: 2,
+          extraAttempts: 100,
+          inputTokens: 3000,
+          outputTokens: 2000,
+          inputRate: 0.1,
+          outputRate: 0.5,
+          includeReserve: false,
+          reserveUsd: 300,
+        },
+        contests: electionNames.map((name) => ({
+          name,
+          coverage: 100,
+          scan: name === "Governorship",
+          scanVerifiedPct: 100,
+          scanRate: 0,
+          collation: name === "Governorship",
+        })),
+        outreach: { rate: 0, coverage: 100 },
+        stages: [
+          {
+            name: "PU → ward",
+            recipient: "Assigned agent",
+            enabled: true,
+            verifiedPct: 100,
+            rate: 0,
+          },
+          {
+            name: "Ward → LGA",
+            recipient: "Assigned agent",
+            enabled: true,
+            verifiedPct: 100,
+            rate: 0,
+          },
+          {
+            name: "LGA → state",
+            recipient: "Assigned agent",
+            enabled: true,
+            verifiedPct: 100,
+            rate: 0,
+          },
+        ],
+        ops: [
+          { name: "Training", rate: 0, qty: 0, currency: "NGN" },
+          { name: "Agent mobile data", rate: 0, qty: 0, currency: "NGN" },
+          { name: "Transport and field logistics", rate: 0, qty: 0, currency: "NGN" },
+          { name: "Help desk and verification staff", rate: 0, qty: 0, currency: "NGN" },
+          { name: "WhatsApp group moderation staff", rate: 0, qty: 0, currency: "NGN" },
+        ],
+      });
+      const numeric = (value, max = 1e12) => {
+        const number = Number(value);
+        return Number.isFinite(number) ? Math.min(max, Math.max(0, number)) : 0;
+      };
+      const count = (value) => Math.floor(numeric(value, 1e7));
+      const percent = (value) => numeric(value, 100) / 100;
+      const buffer = (value) => numeric(value, 300) / 100;
+      const sum = (values) => values.reduce((total, value) => total + value, 0);
+      const coveredUnits = (model, contest) =>
+        Math.round(count(model.levels[0].places) * percent(contest.coverage));
+      function estimate(model, { scanContests, serviceMonths } = {}) {
+        const roster = model.levels.map((row) => count(row.places) * count(row.people));
+        const staffing = sum(roster) + count(model.extraStaff);
+        const paidRoster = model.levels.map((row) => count(row.places) * count(row.paidPeople));
+        const paidStaffing = sum(paidRoster) + count(model.extraPaidStaff);
+        const payPeriods = count(model.payPeriods);
+        const stipends = paidRoster.map(
+          (people, i) => people * numeric(model.levels[i].stipend) * payPeriods,
+        );
+        const extraStipend = count(model.extraPaidStaff) * numeric(model.extraStipend) * payPeriods;
+        const forms = model.contests.map((contest) => coveredUnits(model, contest));
+        const scannersPerPu = Math.min(
+          count(model.ai.scannersPerPu),
+          count(model.levels[0].people),
+        );
+        const scanRows = forms.map((quantity, i) => {
+          const agents = scanContests && !scanContests.has(i) ? 0 : quantity * scannersPerPu;
+          return { agents, attempts: agents * count(model.ai.attemptsPerAgent) };
+        });
+        const plannedAttempts = sum(scanRows.map((item) => item.attempts));
+        const attempts = plannedAttempts + count(model.ai.extraAttempts);
+        const inputPerScan = (numeric(model.ai.inputTokens) * numeric(model.ai.inputRate)) / 1e6;
+        const outputPerScan = (numeric(model.ai.outputTokens) * numeric(model.ai.outputRate)) / 1e6;
+        const eachScan = inputPerScan + outputPerScan;
+        const aiEstimate = attempts * eachScan;
+        const aiCredit = model.ai.includeReserve
+          ? Math.max(aiEstimate, numeric(model.ai.reserveUsd))
+          : aiEstimate;
+        const verifiedScans = model.contests.map((row, i) =>
+          Math.floor(forms[i] * percent(row.scanVerifiedPct)),
+        );
+        const scanBonuses = model.contests.map((row, i) =>
+          row.scan ? verifiedScans[i] * numeric(row.scanRate) : 0,
+        );
+        const collationForms = sum(model.contests.map((row, i) => (row.collation ? forms[i] : 0)));
+        let eligible = collationForms;
+        const checkpoints = model.stages.map((row) => {
+          eligible = Math.floor(eligible * percent(row.verifiedPct));
+          return { verified: eligible, payout: row.enabled ? eligible * numeric(row.rate) : 0 };
+        });
+        const expectedVotersReached = Math.round(
+          lagosRegisteredVoters * percent(model.outreach.coverage),
+        );
+        const outreach = expectedVotersReached * numeric(model.outreach.rate);
+        const smsRows = [...roster, count(model.extraStaff)].map((agents, i) => {
+          const messages = agents * count(model.smsMessagesByLevel[i]);
+          const segments = messages * count(model.smsSegments);
+          return { agents, messages, segments, cost: segments * numeric(model.smsRate) };
+        });
+        const baseSmsUnits = sum(smsRows.map((item) => item.segments)) + count(model.smsExtra);
+        const smsReserveUnits = Math.ceil((baseSmsUnits * numeric(model.smsReserve, 300)) / 100);
+        const smsUnits = baseSmsUnits + smsReserveUnits;
+        const sms = smsUnits * numeric(model.smsRate);
+        const fx = numeric(model.fx);
+        const platformLines = model.platform.map(
+          (row, i) =>
+            numeric(row.rate) *
+            numeric(row.qty) *
+            (row.currency === "USD" ? fx : 1) *
+            count(serviceMonths?.get(i) ?? model.months),
+        );
+        const opsLines = model.ops.map(
+          (row) => numeric(row.rate) * numeric(row.qty) * (row.currency === "USD" ? fx : 1),
+        );
+        const platformBase = sum(platformLines) + sms + aiCredit * fx;
+        const opsBase =
+          sum(stipends) +
+          extraStipend +
+          outreach +
+          sum(scanBonuses) +
+          sum(checkpoints.map((row) => row.payout)) +
+          sum(opsLines);
+        const platformContingency = platformBase * buffer(model.platformReserve),
+          opsContingency = opsBase * buffer(model.opsReserve);
+        const platformTotal = platformBase + platformContingency,
+          opsTotal = opsBase + opsContingency;
+        return {
+          roster,
+          staffing,
+          paidRoster,
+          paidStaffing,
+          stipends,
+          extraStipend,
+          forms,
+          scannersPerPu,
+          scanRows,
+          plannedAttempts,
+          attempts,
+          inputPerScan,
+          outputPerScan,
+          eachScan,
+          aiEstimate,
+          aiCredit,
+          verifiedScans,
+          scanBonuses,
+          collationForms,
+          checkpoints,
+          expectedVotersReached,
+          outreach,
+          smsRows,
+          smsReserveUnits,
+          smsUnits,
+          sms,
+          platformLines,
+          opsLines,
+          platformBase,
+          opsBase,
+          platformContingency,
+          opsContingency,
+          platformTotal,
+          opsTotal,
+          grand: platformTotal + opsTotal,
+        };
+      }
+
+      const budgetKey = "eagle-eye-lagos-costing-v1";
+      function restore(template, saved) {
+        if (typeof template === "number") return saved === undefined ? template : numeric(saved);
+        if (typeof template === "boolean") return typeof saved === "boolean" ? saved : template;
+        if (typeof template === "string")
+          return typeof saved === "string" ? saved.slice(0, 100) : template;
+        if (Array.isArray(template))
+          return template.map((item, i) =>
+            restore(item, Array.isArray(saved) ? saved[i] : undefined),
+          );
+        return Object.fromEntries(
+          Object.entries(template).map(([key, value]) => [
+            key,
+            restore(value, saved && typeof saved === "object" ? saved[key] : undefined),
+          ]),
+        );
+      }
+      function readBudget(saved) {
+        const model = restore(initial(), saved);
+        model.outreach.coverage = numeric(model.outreach.coverage, 100);
+        model.levels.forEach((level, i) => {
+          if (saved?.levels?.[i]?.paidPeople === undefined) level.paidPeople = level.people;
+        });
+        if (saved?.extraPaidStaff === undefined) model.extraPaidStaff = model.extraStaff;
+        if (!Array.isArray(saved?.smsMessagesByLevel) && saved?.smsPerAgent !== undefined) {
+          model.smsMessagesByLevel.fill(count(saved.smsPerAgent));
+        }
+        if (
+          saved?.ai &&
+          saved.ai.attemptsPerAgent === undefined &&
+          (saved.ai.retry !== undefined || saved.ai.pilotAttempts !== undefined)
+        ) {
+          const retryPercent = numeric(saved.ai.retry ?? 30, 300);
+          // Carry whole retakes per sheet forward and convert the remainder to a shared count.
+          const priorRetakes = sum(
+            model.contests.map((contest) =>
+              Math.ceil((coveredUnits(model, contest) * (retryPercent % 100)) / 100),
+            ),
+          );
+          model.ai.attemptsPerAgent = 1 + Math.floor(retryPercent / 100);
+          model.ai.extraAttempts = priorRetakes + count(saved.ai.pilotAttempts);
+        }
+        for (const key of ["platform", "ops"]) {
+          if (!Array.isArray(saved?.[key])) continue;
+          model[key] = saved[key]
+            .slice(0, 50)
+            .map((row) => restore({ name: "", rate: 0, qty: 1, currency: "NGN" }, row));
+        }
+        return model;
+      }
+      let model = initial();
+      try {
+        const saved = localStorage.getItem(budgetKey);
+        if (saved) model = readBudget(JSON.parse(saved));
+      } catch {}
+      const money = new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: "NGN",
+        maximumFractionDigits: 2,
+      });
+      const usd = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 5,
+      });
+      const int = new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 });
+      const escape = (value) =>
+        String(value).replace(
+          /[&<>"']/g,
+          (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch],
+        );
+      const get = (path) => path.split(".").reduce((obj, key) => obj[key], model);
+      function input(path, label, { step = "1", max = "", type = "number" } = {}) {
+        return (
+          '<input data-field="' +
+          path +
+          '" aria-label="' +
+          escape(label) +
+          '" type="' +
+          type +
+          '" value="' +
+          escape(get(path)) +
+          '" ' +
+          (type === "number"
+            ? 'min="0" step="' + step + '" ' + (max ? 'max="' + max + '"' : "")
+            : 'maxlength="100"') +
+          ">"
+        );
+      }
+      const decimal = { step: "0.01" };
+      const pct = { max: "100", step: "0.1" };
+      const cashFx = { step: "0.01", max: "300" };
+      const field = (path, label, options) =>
+        '<label class="field"><span>' +
+        escape(label) +
+        "</span>" +
+        input(path, label, options) +
+        "</label>";
+      const tick = (path, label) =>
+        '<input type="checkbox" data-field="' +
+        path +
+        '" aria-label="' +
+        escape(label) +
+        '" ' +
+        (get(path) ? "checked" : "") +
+        ">";
+      const out = (key) => '<output data-out="' + key + '"></output>';
+      const section = (title, help, content) =>
+        '<section class="card"><div class="cardhead"><h2>' +
+        title +
+        '</h2><details class="info"><summary aria-label="About ' +
+        escape(title) +
+        '"><span aria-hidden="true">ⓘ</span></summary><p>' +
+        help +
+        "</p></details></div>" +
+        content +
+        "</section>";
+      const subtotal = (title, key) =>
+        '<div class="sumline"><strong>' + title + "</strong>" + out(key) + "</div>";
+      function table(title, columns, rows, wide = "mid") {
+        return (
+          '<div class="tablewrap" role="region" tabindex="0" aria-label="' +
+          escape(title) +
+          '"><table class="' +
+          wide +
+          '"><thead><tr>' +
+          columns.map((label) => '<th scope="col">' + label + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows +
+          "</tbody></table></div>"
+        );
+      }
+      const row = (label, values) =>
+        '<tr><th scope="row">' +
+        label +
+        "</th>" +
+        values.map((value) => "<td>" + value + "</td>").join("") +
+        "</tr>";
+      const numericRow = (label, values) => row(label, values);
+      function expenseRows(key) {
+        return model[key]
+          .map((entry, i) => {
+            const path = key + "." + i;
+            const currency =
+              '<select data-field="' +
+              path +
+              '.currency" aria-label="Currency for cost item ' +
+              (i + 1) +
+              '"><option value="NGN" ' +
+              (entry.currency !== "USD" ? "selected" : "") +
+              '>NGN</option><option value="USD" ' +
+              (entry.currency === "USD" ? "selected" : "") +
+              ">USD</option></select>";
+            return (
+              "<tr><td>" +
+              input(path + ".name", "Cost item " + (i + 1), { type: "text" }) +
+              "</td><td>" +
+              input(path + ".rate", "Unit cost " + (i + 1), decimal) +
+              "</td><td>" +
+              currency +
+              "</td><td>" +
+              input(path + ".qty", "Quantity " + (i + 1), decimal) +
+              '</td><td class="right">' +
+              out(key + "-line-" + i) +
+              '</td><td><button type="button" class="btn small delete" data-remove="' +
+              key +
+              ":" +
+              i +
+              '" aria-label="Remove cost item ' +
+              (i + 1) +
+              '">Remove</button></td></tr>'
+            );
+          })
+          .join("");
+      }
+      const expenseBlock = (key, title, headers) =>
+        table(title, headers, expenseRows(key), "wide") +
+        '<div class="cardfoot"><button type="button" class="btn small" data-add="' +
+        key +
+        '">+ Add cost item</button></div>';
+      const smsRows = () =>
+        [...model.levels.map((level) => level.name), "State HQ / extra staff"]
+          .map((name, i) =>
+            row(escape(name), [
+              i < model.levels.length ? out("places-" + i) : "—",
+              out("sms-agents-" + i),
+              input("smsMessagesByLevel." + i, "SMS messages per person for " + name),
+              out("sms-messages-" + i),
+              out("sms-segments-" + i),
+              out("sms-cost-" + i),
+            ]),
+          )
+          .join("");
+      const contestRows = () =>
+        model.contests
+          .map((item, i) =>
+            row(escape(item.name), [
+              input("contests." + i + ".coverage", "Expected coverage % for " + item.name, pct),
+              out("forms-" + i),
+              out("scan-agents-" + i),
+              out("scan-attempts-" + i),
+            ]),
+          )
+          .join("");
+      function render() {
+        document.getElementById("platform").innerHTML =
+          section(
+            "Platform staffing",
+            "Jurisdiction counts are shared with Operations. Platform agent counts determine the SMS roster and the number of available polling-unit scanners.",
+            table(
+              "Platform agents by jurisdiction",
+              [
+                "Level",
+                "Jurisdictions",
+                "Platform agents per jurisdiction",
+                "Total platform agents",
+              ],
+              model.levels
+                .map((level, i) =>
+                  row(escape(level.name), [
+                    input("levels." + i + ".places", level.name + " jurisdictions"),
+                    input("levels." + i + ".people", "Platform agents per " + level.name),
+                    out("roster-" + i),
+                  ]),
+                )
+                .join(""),
+            ) +
+              '<div class="settings section-gap">' +
+              field("extraStaff", "State HQ / extra platform agents") +
+              "</div>" +
+              subtotal("Total platform agents", "agents"),
+          ) +
+          section(
+            "Budget assumptions",
+            "The USD conversion is a planning assumption. The billing period multiplies recurring platform line items only.",
+            '<div class="settings">' +
+              [
+                field("months", "Months to budget"),
+                field("fx", "₦ per US dollar", decimal),
+                field("platformReserve", "Platform contingency (%)", cashFx),
+              ].join("") +
+              "</div>",
+          ) +
+          section(
+            "Recurring services",
+            "Each cost is unit price × monthly quantity × months. USD line items are then converted to naira.",
+            expenseBlock("platform", "Recurring platform services", [
+              "Service",
+              "Unit price",
+              "Currency",
+              "Units / month",
+              "Period cost",
+              "",
+            ]) + subtotal("Recurring services", "recurring"),
+          ) +
+          section(
+            "Agent SMS · Termii planned",
+            "Each row uses the platform staffing counts. The budget adds other segments and the extra-segment allowance, then multiplies by the price per segment.",
+            "<p>Set messages per person to 0 for any group you want to skip.</p>" +
+              table(
+                "SMS by agent level",
+                [
+                  "Agent level",
+                  "Jurisdictions",
+                  "People",
+                  "Messages per person",
+                  "Messages",
+                  "Segments",
+                  "Cost",
+                ],
+                smsRows(),
+                "wide",
+              ) +
+              '<div class="settings section-gap">' +
+              [
+                field("smsRate", "₦ per segment", decimal),
+                field("smsSegments", "Segments per message"),
+                field("smsExtra", "Other SMS segments"),
+                field("smsReserve", "Extra segments (%)", cashFx),
+              ].join("") +
+              "</div>" +
+              '<div class="cardfoot"><span>Extra segments ' +
+              out("sms-reserve-units") +
+              "</span><span>Budgeted segments " +
+              out("sms-units") +
+              "</span></div>" +
+              subtotal("SMS budget", "sms"),
+          ) +
+          section(
+            "Election sheet scanning",
+            "For each contest, the estimate multiplies covered polling units by the assigned scanners per unit and their scans per election. Extra scans are added once across all contests.",
+            "<p>Polling-unit roster " +
+              out("roster-0") +
+              " agents. The estimate uses " +
+              out("scanners-per-pu") +
+              " scanning agents per covered unit.</p>" +
+              '<div class="settings">' +
+              [
+                field("ai.scannersPerPu", "Scanning agents per covered PU"),
+                field("ai.attemptsPerAgent", "Scans per agent per election"),
+                field("ai.extraAttempts", "Extra scans across all elections"),
+              ].join("") +
+              "</div>" +
+              '<div class="section-gap">' +
+              table(
+                "Contest scan volumes",
+                [
+                  "Election",
+                  "Expected PU coverage (%)",
+                  "Expected sheets",
+                  "Scanning agents",
+                  "Planned scans",
+                ],
+                contestRows(),
+              ) +
+              "</div>" +
+              '<p class="muted section-gap">Scanning agents are capped at the roster per polling unit. Two scans cover the first photo and one retake.</p>' +
+              '<p class="notice" id="scan-volume-note" hidden></p>' +
+              '<div class="calculation"><div class="calc-grid"><strong>Estimated cost per image</strong><span class="unit-price">' +
+              out("ai-image-ngn") +
+              "</span><span>Planned scans</span>" +
+              out("planned-scans") +
+              "<span>Extra scans</span>" +
+              out("extra-scans") +
+              "<strong>Total images to scan</strong>" +
+              out("attempts") +
+              "<span>Estimated scan spend</span>" +
+              out("ai-estimate") +
+              "</div></div>" +
+              '<details class="advanced"><summary>Advanced scan pricing and funding</summary><p class="section-gap">For each image, multiply the input and output token counts by their prices per million, then add the two amounts.</p><div class="settings">' +
+              [
+                field("ai.inputTokens", "Input tokens per image"),
+                field("ai.outputTokens", "Output tokens per image"),
+                field("ai.inputRate", "Input $ per million tokens", decimal),
+                field("ai.outputRate", "Output $ per million tokens", decimal),
+              ].join("") +
+              '</div><div class="calc-grid section-gap"><span>Input cost per image</span>' +
+              out("ai-input") +
+              "<span>Output cost per image</span>" +
+              out("ai-output") +
+              "<strong>Total per image (USD)</strong>" +
+              out("ai-unit") +
+              "</div>" +
+              '<label class="option section-gap">' +
+              tick("ai.includeReserve", "Include minimum AI funding") +
+              "Include minimum AI funding</label>" +
+              '<div class="settings">' +
+              field("ai.reserveUsd", "Minimum credit to fund ($)", decimal) +
+              "</div>" +
+              '<p class="muted section-gap">Turn this on to budget the higher of estimated scan spend or the minimum credit.</p></details>' +
+              '<div class="calc-grid section-gap"><span>Extra funding above estimated usage</span>' +
+              out("ai-top-up") +
+              "</div>" +
+              subtotal("AI budget in naira", "ai-ngn"),
+          );
+        document.getElementById("operations").innerHTML =
+          section(
+            "Agent pay",
+            "Fixed pay equals paid agents × the rate per person × paid periods. Jurisdiction counts come from Platform staffing.",
+            "<p>Set the number of paid agents independently for each level.</p>" +
+              table(
+                "Paid agents and stipends",
+                [
+                  "Level",
+                  "Jurisdictions",
+                  "Paid agents per jurisdiction",
+                  "Total paid agents",
+                  "₦ per agent / period",
+                  "Total pay",
+                ],
+                model.levels
+                  .map((item, i) =>
+                    row(escape(item.name), [
+                      out("places-" + i),
+                      input("levels." + i + ".paidPeople", "Paid agents per " + item.name),
+                      out("paid-roster-" + i),
+                      input("levels." + i + ".stipend", item.name + " stipend", decimal),
+                      out("stipend-" + i),
+                    ]),
+                  )
+                  .join("") +
+                  row("State HQ / extra staff", [
+                    "—",
+                    "—",
+                    input("extraPaidStaff", "Paid state HQ / extra staff"),
+                    input("extraStipend", "₦ per extra staff / period", decimal),
+                    out("hq-stipend"),
+                  ]),
+                "wide",
+              ) +
+              '<div class="settings section-gap">' +
+              field("payPeriods", "Number of paid periods") +
+              "</div>" +
+              '<div class="cardfoot"><span>Total paid agents ' +
+              out("paid-agents") +
+              "</span></div>" +
+              subtotal("Total fixed pay", "stipends"),
+          ) +
+          section(
+            "Voter outreach bonus",
+            "The estimate multiplies the registered voter count by expected coverage, rounds to a whole voter, then applies the agent rate. Actual pay is based on unique voters reached.",
+            '<div class="calc-grid"><span>Registered voters in Lagos</span>' +
+              out("registered-voters") +
+              "</div>" +
+              '<p class="muted">Preliminary figure reported by the Lagos INEC commissioner on 13 October 2026. <a href="https://www.vanguardngr.com/2026/10/2027-inec-meets-security-agencies-party-leaders-others-in-lagos/">Source</a></p>' +
+              '<div class="settings">' +
+              [
+                field("outreach.coverage", "Expected coverage (%)", pct),
+                field("outreach.rate", "Agent pay per voter reached (₦)", decimal),
+              ].join("") +
+              "</div>" +
+              '<div class="calc-grid section-gap"><span>Expected voters reached</span>' +
+              out("expected-voters-reached") +
+              "</div>" +
+              subtotal("Estimated outreach budget", "outreach"),
+          ) +
+          section(
+            "Result sheet and collation bonuses",
+            "Scan bonuses are based on one verified result per polling unit per checked contest. Rescans do not earn extra pay. Choose eligible contests separately for the collation journey.",
+            table(
+              "Contest bonus eligibility",
+              [
+                "Election",
+                "Expected forms",
+                "Pay scan bonus",
+                "Scans verified (%)",
+                "₦ per verified scan",
+                "Scan payout",
+                "Pay collation",
+              ],
+              model.contests
+                .map((item, i) =>
+                  numericRow(escape(item.name), [
+                    out("forms-" + i),
+                    tick("contests." + i + ".scan", "Pay the scan bonus for " + item.name),
+                    input(
+                      "contests." + i + ".scanVerifiedPct",
+                      "Scans verified for " + item.name,
+                      pct,
+                    ),
+                    input("contests." + i + ".scanRate", "Scan bonus for " + item.name, decimal),
+                    out("scan-bonus-" + i),
+                    tick(
+                      "contests." + i + ".collation",
+                      "Include " + item.name + " in collation bonuses",
+                    ),
+                  ]),
+                )
+                .join(""),
+              "wide",
+            ) +
+              subtotal("Total scan bonuses", "scan-bonuses") +
+              '<div class="calculation"><p><strong>Verified collation journey</strong></p><p>Starting sheets ' +
+              out("collation-forms") +
+              ". Each checkpoint estimates verification from the sheets expected to have reached the prior checkpoint. Turning a payment off does not remove the checkpoint from the journey.</p></div>" +
+              table(
+                "Collation checkpoint bonuses",
+                [
+                  "Checkpoint",
+                  "Paid to",
+                  "Pay bonus",
+                  "Verify from previous (%)",
+                  "Expected verified",
+                  "₦ per verified arrival",
+                  "Payout",
+                ],
+                model.stages
+                  .map((stage, i) =>
+                    numericRow(escape(stage.name), [
+                      input("stages." + i + ".recipient", "Paid to at " + stage.name, {
+                        type: "text",
+                      }),
+                      tick("stages." + i + ".enabled", "Pay bonus for " + stage.name),
+                      input(
+                        "stages." + i + ".verifiedPct",
+                        "Verification % for " + stage.name,
+                        pct,
+                      ),
+                      out("stage-count-" + i),
+                      input("stages." + i + ".rate", "Bonus for " + stage.name, decimal),
+                      out("stage-payout-" + i),
+                    ]),
+                  )
+                  .join(""),
+                "wide",
+              ) +
+              subtotal("Total collation bonuses", "collation-bonuses"),
+          ) +
+          section(
+            "Other operations costs",
+            "Use unit cost × total quantity for the whole launch. Add items such as travel, backup power or verification staffing.",
+            expenseBlock("ops", "Other operating costs", [
+              "Cost item",
+              "Unit price",
+              "Currency",
+              "Total units",
+              "Total cost",
+              "",
+            ]) +
+              '<div class="cardfoot">' +
+              field("opsReserve", "Operations contingency (%)", cashFx) +
+              "</div>" +
+              subtotal("Other operations costs", "ops-extra"),
+          );
+        update();
+      }
+      function update() {
+        const result = estimate(model);
+        const n = (value) => int.format(value);
+        const m = (value) => money.format(value);
+        const d = (value) => usd.format(value);
+        const values = {
+          grand: m(result.grand),
+          "platform-total": m(result.platformTotal),
+          "operations-total": m(result.opsTotal),
+          agents: n(result.staffing),
+          "paid-agents": n(result.paidStaffing),
+          forms: n(sum(result.forms)),
+          attempts: n(result.attempts),
+          recurring: m(sum(result.platformLines)),
+          "sms-units": n(result.smsUnits),
+          "sms-reserve-units": n(result.smsReserveUnits),
+          sms: m(result.sms),
+          "ai-input": d(result.inputPerScan),
+          "ai-output": d(result.outputPerScan),
+          "ai-unit": d(result.eachScan),
+          "ai-image-ngn": m(result.eachScan * numeric(model.fx)),
+          "ai-estimate": m(result.aiEstimate * numeric(model.fx)),
+          "scanners-per-pu": n(result.scannersPerPu),
+          "planned-scans": n(result.plannedAttempts),
+          "extra-scans": n(count(model.ai.extraAttempts)),
+          "ai-top-up": m((result.aiCredit - result.aiEstimate) * numeric(model.fx)),
+          "ai-ngn": m(result.aiCredit * numeric(model.fx)),
+          stipends: m(sum(result.stipends) + result.extraStipend),
+          "hq-stipend": m(result.extraStipend),
+          "registered-voters": n(lagosRegisteredVoters),
+          "expected-voters-reached": n(result.expectedVotersReached),
+          outreach: m(result.outreach),
+          "scan-bonuses": m(sum(result.scanBonuses)),
+          "collation-forms": n(result.collationForms),
+          "collation-bonuses": m(sum(result.checkpoints.map((row) => row.payout))),
+          "ops-extra": m(sum(result.opsLines)),
+        };
+        result.roster.forEach((value, i) => {
+          values["places-" + i] = n(count(model.levels[i].places));
+          values["roster-" + i] = n(value);
+          values["paid-roster-" + i] = n(result.paidRoster[i]);
+          values["stipend-" + i] = m(result.stipends[i]);
+        });
+        result.forms.forEach((value, i) => {
+          values["forms-" + i] = n(value);
+          values["scan-bonus-" + i] = m(result.scanBonuses[i]);
+        });
+        result.smsRows.forEach((item, i) => {
+          values["sms-agents-" + i] = n(item.agents);
+          values["sms-messages-" + i] = n(item.messages);
+          values["sms-segments-" + i] = n(item.segments);
+          values["sms-cost-" + i] = m(item.cost);
+        });
+        result.scanRows.forEach((item, i) => {
+          values["scan-agents-" + i] = n(item.agents);
+          values["scan-attempts-" + i] = n(item.attempts);
+        });
+        result.checkpoints.forEach((item, i) => {
+          values["stage-count-" + i] = n(item.verified);
+          values["stage-payout-" + i] = m(item.payout);
+        });
+        result.platformLines.forEach((value, i) => {
+          values["platform-line-" + i] = m(value);
+        });
+        result.opsLines.forEach((value, i) => {
+          values["ops-line-" + i] = m(value);
+        });
+        document.querySelectorAll("[data-out]").forEach((element) => {
+          element.textContent = values[element.dataset.out] ?? "";
+        });
+        const scanNote = document.getElementById("scan-volume-note");
+        scanNote.hidden = result.plannedAttempts > 0;
+        if (!result.plannedAttempts) {
+          scanNote.textContent =
+            sum(result.forms) > 0
+              ? "No planned scans. Check agents per polling unit, scanning agents and scans per election. Any extra scans still count."
+              : "No polling units are covered. Set coverage above 0% for an election you plan to scan. Any extra scans still count.";
+        }
+        document.querySelector('[data-field="ai.reserveUsd"]').disabled = !model.ai.includeReserve;
+        document.querySelectorAll('[data-field$=".scanRate"]').forEach((element) => {
+          element.disabled = !get(element.dataset.field.replace("scanRate", "scan"));
+        });
+        document
+          .querySelectorAll('[data-field^="stages."][data-field$=".rate"]')
+          .forEach((element) => {
+            element.disabled = !get(element.dataset.field.replace("rate", "enabled"));
+          });
+      }
+      function budgetPdf(budget, generatedAt = new Date()) {
+        const xanoIndex = budget.platform.findIndex((item) => /\bxano\b/i.test(item.name));
+        const xanoMonths = 2;
+        const scanContests = new Set([
+          electionNames.indexOf("Presidential"),
+          electionNames.indexOf("Governorship"),
+        ]);
+        const serviceMonths = new Map([[xanoIndex, xanoMonths]]);
+        const result = estimate(budget, { scanContests, serviceMonths });
+        const date = new Intl.DateTimeFormat("en-GB", {
+          dateStyle: "long",
+          timeZone: "Africa/Lagos",
+        }).format(generatedAt);
+        const amount = (value) => money.format(value).replace("₦", "NGN ");
+        const number = (value) => int.format(value);
+        const cleanText = (value) =>
+          String(value)
+            .normalize("NFKD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/→/g, " to ")
+            .replace(/[–—]/g, "-")
+            .replace(/[‘’]/g, "'")
+            .replace(/[“”]/g, '"')
+            .replace(/\s+/g, " ")
+            .trim()
+            .replace(/[^\x20-\x7e]/g, "?");
+        const toPdfText = (value) => cleanText(value).replace(/[\\()]/g, "\\$&");
+        // Standard PDF Helvetica glyph widths for ASCII, in thousandths of an em.
+        const regularWidths = [
+          278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556,
+          556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722,
+          722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722,
+          667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556,
+          556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500,
+          500, 334, 260, 334, 584,
+        ];
+        const boldWidths = [
+          278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556,
+          556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722,
+          722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722,
+          667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611,
+          611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556,
+          500, 389, 280, 389, 584,
+        ];
+        const glyphWidth = (char, bold) =>
+          (bold ? boldWidths : regularWidths)[char.charCodeAt(0) - 32] / 1000;
+        const paperWidth = 595,
+          paperHeight = 842,
+          margin = 42,
+          right = paperWidth - margin;
+        const green = "0.05 0.27 0.2",
+          slate = "0.29 0.40 0.35",
+          dark = "0.09 0.18 0.15";
+        const pages = [];
+        let page, y, sectionTitle;
+        const put = (value, x, y, size = 10, bold = false, color = dark) =>
+          page.push(
+            "BT /" +
+              (bold ? "F2" : "F1") +
+              " " +
+              size +
+              " Tf " +
+              color +
+              " rg " +
+              x +
+              " " +
+              y +
+              " Td (" +
+              toPdfText(value) +
+              ") Tj ET\n",
+          );
+        function newPage(title, continuation = false) {
+          sectionTitle = title;
+          page = [];
+          pages.push(page);
+          page.push(green + " rg 0 744 " + paperWidth + " 98 re f\n");
+          put("EAGLE EYE  /  LAGOS", margin, 813, 9, true, "0.78 0.88 0.81");
+          put("Lagos launch costing", margin, 782, 24, true, "1 1 1");
+          put(date, margin, 760, 10, false, "0.88 0.94 0.89");
+          put(title + (continuation ? " (continued)" : ""), margin, 715, 17, true, green);
+          y = 689;
+        }
+        function line(label, value, { bold = false } = {}) {
+          const labelWidth = right - margin - 204;
+          const lines = [];
+          let remaining = cleanText(label) || "Untitled cost";
+          while (remaining) {
+            let end = 0,
+              used = 0;
+            while (
+              end < remaining.length &&
+              used + 10 * glyphWidth(remaining[end], bold) <= labelWidth
+            ) {
+              used += 10 * glyphWidth(remaining[end++], bold);
+            }
+            const boundary = remaining.lastIndexOf(" ", end);
+            if (end < remaining.length && boundary > 0) end = boundary;
+            lines.push(remaining.slice(0, end));
+            remaining = remaining.slice(end).trimStart();
+          }
+          const lineHeight = 15;
+          const height = lines.length * lineHeight + 12;
+          if (y - height < 60) newPage(sectionTitle, true);
+          if (bold)
+            page.push(
+              "0.93 0.96 0.93 rg " +
+                margin +
+                " " +
+                (y - height + 5) +
+                " " +
+                (right - margin) +
+                " " +
+                height +
+                " re f\n",
+            );
+          lines.forEach((part, i) =>
+            put(part.trim(), margin + 8, y - 10 - i * lineHeight, 10, bold),
+          );
+          const text = cleanText(value);
+          const width = [...text].reduce((total, char) => total + glyphWidth(char, bold), 0);
+          const size = Math.min(10, 176 / (width || 1));
+          put(text, right - 8 - width * size, y - 10, size, bold);
+          y -= height;
+        }
+        function group(title) {
+          if (y < 112) newPage(sectionTitle, true);
+          y -= 9;
+          put(title, margin + 8, y - 8, 11, true, green);
+          page.push(
+            "0.81 0.86 0.83 RG 0.6 w " +
+              (margin + 8) +
+              " " +
+              (y - 15) +
+              " m " +
+              (right - 8) +
+              " " +
+              (y - 15) +
+              " l S\n",
+          );
+          y -= 25;
+        }
+        const total = (label, value) => line(label, amount(value), { bold: true });
+
+        newPage("Budget summary and platform costs");
+        total("Combined launch budget", result.grand);
+        line("Platform total", amount(result.platformTotal));
+        line("Operations total", amount(result.opsTotal));
+        line("Exchange rate", amount(numeric(budget.fx)) + " / USD");
+        group("Recurring services");
+        budget.platform.forEach((item, i) => {
+          if (i === xanoIndex)
+            line("Xano (" + xanoMonths + " months)", amount(result.platformLines[i]));
+          else line(item.name, amount(result.platformLines[i]));
+        });
+        if (xanoIndex === -1) line("Xano (" + xanoMonths + " months)", "Monthly rate not set");
+        group("Agent SMS");
+        line("Platform agents", number(result.staffing));
+        line(
+          "Budgeted SMS segments at " + amount(numeric(budget.smsRate)) + " per segment",
+          number(result.smsUnits),
+        );
+        line("SMS budget", amount(result.sms));
+        group("Election sheet scanning");
+        scanContests.forEach((i) => {
+          line(
+            electionNames[i] + " election",
+            number(result.forms[i]) + " sheets / " + number(result.scanRows[i].attempts) + " scans",
+          );
+        });
+        if (count(budget.ai.extraAttempts) > 0)
+          line("Shared extra scans", number(count(budget.ai.extraAttempts)));
+        line(
+          "Total scan attempts at " + amount(result.eachScan * numeric(budget.fx)) + " per image",
+          number(result.attempts),
+        );
+        line("AI scanning budget", amount(result.aiCredit * numeric(budget.fx)));
+        line("Platform contingency", amount(result.platformContingency));
+
+        newPage("Operations costs");
+        group("Agent stipends");
+        budget.levels.forEach((level, i) =>
+          line(
+            level.name + " - " + number(result.paidRoster[i]) + " paid agents",
+            amount(result.stipends[i]),
+          ),
+        );
+        line(
+          "State HQ / extra staff - " + number(count(budget.extraPaidStaff)) + " paid",
+          amount(result.extraStipend),
+        );
+        total(
+          "Fixed pay for " +
+            number(result.paidStaffing) +
+            " agents across " +
+            number(count(budget.payPeriods)) +
+            " period(s)",
+          sum(result.stipends) + result.extraStipend,
+        );
+        group("Outreach and election bonuses");
+        line("Expected outreach coverage", numeric(budget.outreach.coverage, 100) + "%");
+        line("Expected voters reached", number(result.expectedVotersReached));
+        line("Agent pay per voter reached", amount(numeric(budget.outreach.rate)));
+        line("Estimated outreach budget", amount(result.outreach));
+        line("Verified result scan bonuses", amount(sum(result.scanBonuses)));
+        line(
+          "Verified collation bonuses",
+          amount(sum(result.checkpoints.map((row) => row.payout))),
+        );
+        group("Other operating costs");
+        budget.ops.forEach((item, i) => line(item.name, amount(result.opsLines[i])));
+        line("Operations contingency", amount(result.opsContingency));
+        total("Operations total", result.opsTotal);
+
+        const objects = [
+          "<< /Type /Catalog /Pages 2 0 R >>",
+          "<< /Type /Pages /Count " +
+            pages.length +
+            " /Kids [" +
+            pages.map((_, i) => 5 + i * 2 + " 0 R").join(" ") +
+            "] >>",
+          "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+          "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
+        ];
+        pages.forEach((commands, i) => {
+          page = commands;
+          put("Page " + (i + 1) + " of " + pages.length, margin, 36, 9, false, slate);
+          const stream = commands.join("");
+          objects.push(
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " +
+              paperWidth +
+              " " +
+              paperHeight +
+              "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " +
+              (6 + i * 2) +
+              " 0 R >>",
+            "<< /Length " + stream.length + " >>\nstream\n" + stream + "endstream",
+          );
+        });
+        let pdf = "%PDF-1.4\n";
+        const offsets = objects.map((object, i) => {
+          const offset = pdf.length;
+          pdf += i + 1 + " 0 obj\n" + object + "\nendobj\n";
+          return offset;
+        });
+        const crossReference = pdf.length;
+        pdf += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+        offsets.forEach((offset) => {
+          pdf += String(offset).padStart(10, "0") + " 00000 n \n";
+        });
+        return (
+          pdf +
+          "trailer\n<< /Size " +
+          (objects.length + 1) +
+          " /Root 1 0 R >>\nstartxref\n" +
+          crossReference +
+          "\n%%EOF\n"
+        );
+      }
+      function downloadFile(content, type, filename) {
+        const url = URL.createObjectURL(new Blob([content], { type }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function save() {
+        try {
+          localStorage.setItem(budgetKey, JSON.stringify(model));
+          document.getElementById("save-note").textContent =
+            "Saved in this browser. Download a copy to share or back up.";
+        } catch {
+          document.getElementById("save-note").textContent =
+            "Browser saving is unavailable. Download a budget copy to keep your changes.";
+        }
+      }
+      function change(event) {
+        const element = event.target;
+        const path = element.dataset?.field;
+        if (!path) return;
+        if (element.tagName === "SELECT" && event.type === "input") return;
+        if (element.type === "checkbox" && event.type === "input") return;
+        if (
+          element.type !== "checkbox" &&
+          element.tagName !== "SELECT" &&
+          event.type === "change"
+        ) {
+          if (element.type === "number") element.value = String(get(path));
+          return;
+        }
+        const segments = path.split(".");
+        const end = segments.pop();
+        const target = segments.reduce((obj, key) => obj[key], model);
+        target[end] =
+          element.type === "checkbox"
+            ? element.checked
+            : element.type === "number"
+              ? element.step === "1"
+                ? count(element.value)
+                : numeric(element.value, element.max ? Number(element.max) : 1e12)
+              : element.value.slice(0, 100);
+        update();
+        save();
+      }
+      function activate(tab) {
+        document.querySelectorAll('[role="tab"]').forEach((button) => {
+          const chosen = button === tab;
+          button.setAttribute("aria-selected", String(chosen));
+          button.tabIndex = chosen ? 0 : -1;
+          document.getElementById(button.getAttribute("aria-controls")).hidden = !chosen;
+        });
+      }
+      if (typeof document !== "undefined") {
+        render();
+        document.addEventListener("input", change);
+        document.addEventListener("change", change);
+        document.addEventListener("click", (event) => {
+          const button = event.target.closest("button");
+          if (!button) return;
+          if (button.getAttribute("role") === "tab") {
+            activate(button);
+            return;
+          }
+          const key = button.dataset.add;
+          if (key && model[key].length < 50) {
+            model[key].push({ name: "New cost", rate: 0, qty: 1, currency: "NGN" });
+            render();
+            save();
+            document
+              .querySelector('[data-field="' + key + "." + (model[key].length - 1) + '.name"]')
+              ?.focus();
+          }
+          if (button.dataset.remove) {
+            const [list, index] = button.dataset.remove.split(":");
+            model[list].splice(Number(index), 1);
+            render();
+            save();
+            document.querySelector('[data-add="' + list + '"]')?.focus();
+          }
+        });
+        document.querySelector(".tabs").addEventListener("keydown", (event) => {
+          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+          event.preventDefault();
+          const tabs = [...document.querySelectorAll('[role="tab"]')];
+          const button =
+            event.key === "Home"
+              ? tabs[0]
+              : event.key === "End"
+                ? tabs.at(-1)
+                : tabs[(tabs.indexOf(event.target) + 1) % tabs.length];
+          activate(button);
+          button.focus();
+        });
+        const fileInput = document.getElementById("budget-file");
+        const fileError = document.getElementById("file-error");
+        document.getElementById("import").addEventListener("click", () => fileInput.click());
+        fileInput.addEventListener("change", async () => {
+          const file = fileInput.files?.[0];
+          if (!file) return;
+          fileError.textContent = "";
+          try {
+            if (file.size > 200000) throw new Error();
+            const saved = JSON.parse(await file.text());
+            if (saved?.version !== 1 || !saved.budget || typeof saved.budget !== "object")
+              throw new Error();
+            model = readBudget(saved.budget);
+            render();
+            save();
+          } catch {
+            fileError.textContent =
+              "Couldn’t open that file. Choose a budget JSON downloaded from this page.";
+          } finally {
+            fileInput.value = "";
+          }
+        });
+        document.getElementById("download").addEventListener("click", () => {
+          downloadFile(
+            JSON.stringify({ version: 1, budget: model }, null, 2),
+            "application/json",
+            "lagos-launch-budget.json",
+          );
+        });
+        document.getElementById("download-pdf").addEventListener("click", () => {
+          downloadFile(budgetPdf(model), "application/pdf", "lagos-launch-budget.pdf");
+        });
+      }
+    </script>
+  </body>
+</html>

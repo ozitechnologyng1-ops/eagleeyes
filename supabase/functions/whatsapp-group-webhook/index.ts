@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { connections, webhook } from "../ec8a-whatsapp/webhook.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -134,14 +135,15 @@ async function generateAiText({
   }
 }
 
-Deno.serve(async (req: Request) => {
+async function handleGroupWebhook(req: Request, verifiedBody?: unknown) {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: { "Access-Control-Allow-Origin": "*" } });
   }
 
   try {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
-    const body = await req.json().catch(() => ({}));
+    const body = verifiedBody ?? (await req.json().catch(() => ({})));
+    if (!body || typeof body !== "object") return new Response(null, { status: 400 });
 
     const { typeWebhook, instanceData, senderData, messageData, idMessage } = body;
     const idInstance = instanceData?.idInstance;
@@ -163,6 +165,19 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ received: true }), {
         headers: { "Content-Type": "application/json" },
       });
+    }
+
+    if (verifiedBody === undefined && inst.instance_type === "group_monitor") {
+      const { data: enrolled, error } = await supabase
+        .from(connections)
+        .select("instance_id")
+        .eq("instance_id", String(idInstance))
+        .eq("shared_group_monitor", true)
+        .eq("connected", true)
+        .maybeSingle();
+      if (enrolled) return new Response(null, { status: 401 });
+      if (error && !["42P01", "PGRST205"].includes(error.code))
+        return new Response(null, { status: 503 });
     }
 
     const instPhone = (inst.phone_number || "").replace(/\D/g, "");
@@ -695,4 +710,11 @@ STRICT ANTI-SLOP RULES:
       headers: { "Content-Type": "application/json" },
     });
   }
+}
+
+Deno.serve((req: Request) => {
+  const instanceId = new URL(req.url).searchParams.get("instance");
+  return instanceId === null
+    ? handleGroupWebhook(req)
+    : webhook(req, instanceId, (payload) => handleGroupWebhook(req, payload));
 });

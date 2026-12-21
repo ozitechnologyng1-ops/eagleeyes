@@ -2,6 +2,7 @@ import { AGENT_PUBLIC_COLUMNS } from "../lib/agentAuth";
 import React, { useState, useEffect } from "react";
 import { useApp, roleHierarchy, Agent, Location, Role } from "../context/AppContext";
 import { WardCollationDetails } from "../components/WardCollation";
+import { ElectionDayControl } from "../components/ElectionDayControl";
 import { offersResultVenueCheck } from "../lib/resultVenue";
 import {
   Users,
@@ -81,6 +82,7 @@ export default function Dashboard() {
     voters,
     totalVotersCount,
     electionResults,
+    refreshElectionStats,
     addAgent,
     updateAgent,
     voterStateFilter,
@@ -206,6 +208,10 @@ export default function Dashboard() {
           setIsAgentModalOpen(true);
         }}
       />
+
+      {user.role === "state_admin" && user.stateId && (
+        <ElectionDayControl key={user.stateId} refreshResults={refreshElectionStats} />
+      )}
 
       {/* National Admin State Filter Bar */}
       {user.role === "national_admin" && (

@@ -48,6 +48,7 @@ export default function Volunteers({ embedded = false }: VolunteersProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedLgaFilter, setSelectedLgaFilter] = useState<string>("all");
+  const [selectedStateFilter, setSelectedStateFilter] = useState<string>("all");
 
   // Available LGAs & Wards for the State
   const [stateLgas, setStateLgas] = useState<{ id: number; name: string }[]>([]);
@@ -69,9 +70,13 @@ export default function Volunteers({ embedded = false }: VolunteersProps) {
   const canView = user?.role === "state_admin" || user?.role === "national_admin";
   const userStateId = user?.stateId;
 
-  // 1. Fetch State LGAs
+  // 1. Fetch LGAs for state administrators. National admins build filters
+  // from the volunteer records returned below.
   useEffect(() => {
-    if (!userStateId) return;
+    if (user?.role !== "state_admin" || !userStateId) {
+      setStateLgas([]);
+      return;
+    }
     const fetchLgas = async () => {
       const { data } = await supabase
         .from("local_governments")
@@ -83,17 +88,22 @@ export default function Volunteers({ embedded = false }: VolunteersProps) {
     Promise.resolve(fetchLgas()).catch((error: unknown) =>
       console.error("Async operation failed in Volunteers", error),
     );
-  }, [userStateId]);
+  }, [user?.role, userStateId]);
 
   // 2. Fetch Volunteers for user's state
   const fetchVolunteers = useCallback(async () => {
     if (!canView) return;
     setIsLoading(true);
     try {
+      if (user?.role === "state_admin" && !userStateId) {
+        setVolunteers([]);
+        return;
+      }
       let query = supabase.from("volunteers").select("*");
 
-      // State agents only see people that are volunteering in their state
-      if (userStateId) {
+      // National admins can review every state. State admins remain scoped to
+      // their assigned state.
+      if (user?.role === "state_admin" && userStateId) {
         query = query.eq("state_id", userStateId);
       }
 
@@ -111,9 +121,11 @@ export default function Volunteers({ embedded = false }: VolunteersProps) {
         new Set(data.map((v) => v.local_government_id).filter(Boolean)),
       ) as number[];
       const wardIds = Array.from(new Set(data.map((v) => v.ward_id).filter(Boolean))) as number[];
+      const stateIds = Array.from(new Set(data.map((v) => v.state_id).filter(Boolean))) as number[];
 
       let lgaMapLocal: Record<number, string> = {};
       let wardMapLocal: Record<number, string> = {};
+      let stateMapLocal: Record<number, string> = {};
 
       if (lgaIds.length > 0) {
         const { data: lgas } = await supabase
@@ -136,8 +148,21 @@ export default function Volunteers({ embedded = false }: VolunteersProps) {
         }
       }
 
+      if (stateIds.length > 0) {
+        const { data: states } = await supabase
+          .from("states")
+          .select("id, name")
+          .in("id", stateIds);
+        if (states) {
+          states.forEach((state) => {
+            stateMapLocal[state.id] = state.name;
+          });
+        }
+      }
+
       const enriched: Volunteer[] = data.map((v) => ({
         ...v,
+        state_name: stateMapLocal[v.state_id] || `State #${v.state_id}`,
         lga_name: v.local_government_id
           ? lgaMapLocal[v.local_government_id] || `LGA #${v.local_government_id}`
           : "Unassigned",
@@ -145,13 +170,26 @@ export default function Volunteers({ embedded = false }: VolunteersProps) {
       }));
 
       setVolunteers(enriched);
+      if (user?.role === "national_admin") {
+        const lgasById = new Map<number, string>();
+        enriched.forEach((volunteer) => {
+          if (volunteer.local_government_id && volunteer.lga_name) {
+            lgasById.set(volunteer.local_government_id, volunteer.lga_name);
+          }
+        });
+        setStateLgas(
+          Array.from(lgasById, ([id, name]) => ({ id, name })).sort((a, b) =>
+            a.name.localeCompare(b.name),
+          ),
+        );
+      }
     } catch (err: any) {
       console.error("Error fetching volunteers:", err);
       toast.error(getFriendlyErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
-  }, [canView, userStateId]);
+  }, [canView, user?.role, userStateId]);
 
   useEffect(() => {
     Promise.resolve(fetchVolunteers()).catch((error: unknown) =>
@@ -286,9 +324,25 @@ export default function Volunteers({ embedded = false }: VolunteersProps) {
 
     const matchesLga =
       selectedLgaFilter === "all" || String(v.local_government_id) === selectedLgaFilter;
+    const matchesState =
+      selectedStateFilter === "all" || String(v.state_id) === selectedStateFilter;
 
-    return matchesSearch && matchesLga;
+    return matchesSearch && matchesLga && matchesState;
   });
+
+  const availableStates = Array.from(
+    new Map(volunteers.map((v) => [v.state_id, v.state_name || `State #${v.state_id}`])).entries(),
+  )
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const availableLgas = stateLgas.filter(
+    (lga) =>
+      selectedStateFilter === "all" ||
+      volunteers.some(
+        (v) => v.state_id === Number(selectedStateFilter) && v.local_government_id === lga.id,
+      ),
+  );
 
   if (!canView) {
     return (
@@ -316,8 +370,9 @@ export default function Volunteers({ embedded = false }: VolunteersProps) {
               </span>
             </h1>
             <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
-              Review volunteer applications for your state, modify jurisdictions, and deploy them as
-              official agents.
+              {user?.role === "national_admin"
+                ? "Review volunteer applications across all states, modify jurisdictions, and deploy them as official agents."
+                : "Review volunteer applications for your state, modify jurisdictions, and deploy them as official agents."}
             </p>
           </div>
           <button
@@ -354,14 +409,37 @@ export default function Volunteers({ embedded = false }: VolunteersProps) {
 
         <div className="flex items-center gap-2">
           <Filter size={15} className="text-gray-400 shrink-0" />
+          {user?.role === "national_admin" && (
+            <select
+              value={selectedStateFilter}
+              onChange={(e) => {
+                setSelectedStateFilter(e.target.value);
+                setSelectedLgaFilter("all");
+              }}
+              aria-label="Filter volunteers by state"
+              className="border border-gray-200 rounded-lg px-3 py-2 text-xs font-medium text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#004d25]"
+            >
+              <option value="all">All states ({volunteers.length})</option>
+              {availableStates.map((state) => (
+                <option key={state.id} value={String(state.id)}>
+                  {state.name} ({volunteers.filter((v) => v.state_id === state.id).length})
+                </option>
+              ))}
+            </select>
+          )}
           <select
             value={selectedLgaFilter}
             onChange={(e) => setSelectedLgaFilter(e.target.value)}
+            aria-label="Filter volunteers by local government"
             className="border border-gray-200 rounded-lg px-3 py-2 text-xs font-medium text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#004d25]"
           >
             <option value="all">All LGAs ({volunteers.length})</option>
-            {stateLgas.map((lga) => {
-              const count = volunteers.filter((v) => v.local_government_id === lga.id).length;
+            {availableLgas.map((lga) => {
+              const count = volunteers.filter(
+                (v) =>
+                  v.local_government_id === lga.id &&
+                  (selectedStateFilter === "all" || v.state_id === Number(selectedStateFilter)),
+              ).length;
               return (
                 <option key={lga.id} value={String(lga.id)}>
                   {lga.name} ({count})
@@ -384,9 +462,11 @@ export default function Volunteers({ embedded = false }: VolunteersProps) {
             <Users size={36} className="mx-auto text-gray-300 mb-2" />
             <p className="text-sm font-semibold text-gray-700">No volunteers found</p>
             <p className="text-xs text-gray-400 mt-1">
-              {searchTerm || selectedLgaFilter !== "all"
+              {searchTerm || selectedLgaFilter !== "all" || selectedStateFilter !== "all"
                 ? "Try adjusting your search query or LGA filter."
-                : "No volunteer submissions recorded for your state yet."}
+                : user?.role === "national_admin"
+                  ? "No volunteer submissions have been recorded yet."
+                  : "No volunteer submissions recorded for your state yet."}
             </p>
           </div>
         ) : (
@@ -396,6 +476,7 @@ export default function Volunteers({ embedded = false }: VolunteersProps) {
                 <tr className="bg-gray-50/80 border-b border-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-500">
                   <th className="py-3 px-4">Volunteer</th>
                   <th className="py-3 px-4">Contact</th>
+                  {user?.role === "national_admin" && <th className="py-3 px-4">State</th>}
                   <th className="py-3 px-4">Requested Jurisdiction</th>
                   <th className="py-3 px-4">Interests & Help</th>
                   <th className="py-3 px-4">Date Submitted</th>
@@ -444,6 +525,10 @@ export default function Volunteers({ embedded = false }: VolunteersProps) {
                         )}
                       </div>
                     </td>
+
+                    {user?.role === "national_admin" && (
+                      <td className="py-3.5 px-4">{v.state_name || `State #${v.state_id}`}</td>
+                    )}
 
                     {/* Jurisdiction Pill + Edit Button */}
                     <td className="py-3.5 px-4">

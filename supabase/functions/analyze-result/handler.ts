@@ -56,7 +56,9 @@ function readPrintedCount(value: unknown) {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-export function validateResult(value: unknown) {
+export function validateResult(value: unknown): Record<string, unknown> & {
+  political_party_results: { party: string; votes_in_figures: number }[];
+} {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new ResultReadError(
       "document",
@@ -117,6 +119,100 @@ type Authorize<Access extends AuthorizedRequest> = (
   maxBytes: number,
 ) => Promise<Response | Access>;
 
+export async function scanResultImage(
+  imageBase64: unknown,
+  mimeType: unknown,
+  openAiSecret: string | undefined,
+  fetcher: typeof fetch = fetch,
+  headers: Record<string, string> = { "Content-Type": "application/json" },
+) {
+  const reply = (status: number, error: string, reason?: string) =>
+    new Response(JSON.stringify({ error, ...(reason ? { reason } : {}) }), { status, headers });
+  if (!validImage(imageBase64, mimeType))
+    return reply(400, "Upload a JPEG, PNG, or WebP image under 3 MB");
+  const openAiKey = openAiSecret?.trim();
+  if (!openAiKey) return reply(503, "Result scanning is not configured");
+
+  const prompt = `${VISION_PROMPT} ${FORM_IDENTITY_PROMPT} ${COUNT_PROMPT}`;
+  const imageUrl = `data:${mimeType};base64,${imageBase64}`;
+  let result: ReturnType<typeof validateResult>;
+  try {
+    const upstream = await fetcher("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${openAiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "gpt-4.1",
+        store: false,
+        max_output_tokens: 4000,
+        text: { format: { type: "json_object" } },
+        input: [
+          {
+            role: "user",
+            content: [
+              { type: "input_text", text: prompt },
+              { type: "input_image", image_url: imageUrl, detail: "high" },
+            ],
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(45_000),
+    });
+    if (!upstream.ok) {
+      const failure = await upstream.json().catch(() => null);
+      const code =
+        typeof failure?.error?.code === "string" && /^[a-z0-9_]{1,60}$/.test(failure.error.code)
+          ? failure.error.code
+          : null;
+      console.error("OpenAI result scan failed", {
+        status: upstream.status,
+        code,
+        requestId: upstream.headers.get("x-request-id"),
+      });
+      return reply(
+        upstream.status === 429 ? 503 : 502,
+        "Image analysis is temporarily unavailable. Retry with the same photo.",
+        "openai_unavailable",
+      );
+    }
+
+    const payload = await upstream.json();
+    const output = (
+      payload.output as Array<{ content?: Array<{ type?: string; text?: string }> }> | undefined
+    )
+      ?.flatMap((item) => item.content || [])
+      .find((part) => part.type === "output_text")?.text;
+    if (typeof output !== "string") {
+      throw new ResultReadError(
+        "document",
+        "We couldn’t read the result form. Please try a clearer photo.",
+      );
+    }
+    result = validateResult(JSON.parse(output));
+  } catch (error) {
+    if (error instanceof ResultReadError || error instanceof SyntaxError) {
+      console.warn("Result scan unreadable", {
+        field: error instanceof ResultReadError ? error.field : "document",
+      });
+      return reply(
+        422,
+        error instanceof ResultReadError
+          ? error.message
+          : "We couldn’t read the result form. Please try a clearer photo.",
+        "unreadable_result",
+      );
+    }
+    const name = error instanceof Error ? error.name : "UnknownError";
+    console.error("OpenAI result scan unavailable", name);
+    return reply(
+      name === "TimeoutError" ? 504 : 502,
+      "Image analysis is temporarily unavailable. Retry with the same photo.",
+      "openai_unavailable",
+    );
+  }
+
+  return result;
+}
+
 export function createAnalyzeResultHandler<Access extends AuthorizedRequest>(
   authorize: Authorize<Access>,
   getOpenAiSecret: () => string | undefined,
@@ -130,90 +226,15 @@ export function createAnalyzeResultHandler<Access extends AuthorizedRequest>(
     const access = await authorize(req, "analyze-result", 4_200_000);
     if (access instanceof Response) return access;
     const headers = { ...access.headers, "Content-Type": "application/json" };
-    const reply = (status: number, error: string, reason?: string) =>
-      new Response(JSON.stringify({ error, ...(reason ? { reason } : {}) }), { status, headers });
     const { imageBase64, mimeType } = access.body;
-    if (!validImage(imageBase64, mimeType))
-      return reply(400, "Upload a JPEG, PNG, or WebP image under 3 MB");
-    const openAiKey = getOpenAiSecret()?.trim();
-    if (!openAiKey) return reply(503, "Result scanning is not configured");
-
-    const prompt = `${VISION_PROMPT} ${FORM_IDENTITY_PROMPT} ${COUNT_PROMPT}`;
-    const imageUrl = `data:${mimeType};base64,${imageBase64}`;
-    let result: ReturnType<typeof validateResult>;
-    try {
-      const upstream = await fetcher("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${openAiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "gpt-4.1",
-          store: false,
-          max_output_tokens: 4000,
-          text: { format: { type: "json_object" } },
-          input: [
-            {
-              role: "user",
-              content: [
-                { type: "input_text", text: prompt },
-                { type: "input_image", image_url: imageUrl, detail: "high" },
-              ],
-            },
-          ],
-        }),
-        signal: AbortSignal.timeout(45_000),
-      });
-      if (!upstream.ok) {
-        const failure = await upstream.json().catch(() => null);
-        const code =
-          typeof failure?.error?.code === "string" && /^[a-z0-9_]{1,60}$/.test(failure.error.code)
-            ? failure.error.code
-            : null;
-        console.error("OpenAI result scan failed", {
-          status: upstream.status,
-          code,
-          requestId: upstream.headers.get("x-request-id"),
-        });
-        return reply(
-          upstream.status === 429 ? 503 : 502,
-          "Image analysis is temporarily unavailable. Retry with the same photo.",
-          "openai_unavailable",
-        );
-      }
-
-      const payload = await upstream.json();
-      const output = (
-        payload.output as Array<{ content?: Array<{ type?: string; text?: string }> }> | undefined
-      )
-        ?.flatMap((item) => item.content || [])
-        .find((part) => part.type === "output_text")?.text;
-      if (typeof output !== "string") {
-        throw new ResultReadError(
-          "document",
-          "We couldn’t read the result form. Please try a clearer photo.",
-        );
-      }
-      result = validateResult(JSON.parse(output));
-    } catch (error) {
-      if (error instanceof ResultReadError || error instanceof SyntaxError) {
-        console.warn("Result scan unreadable", {
-          field: error instanceof ResultReadError ? error.field : "document",
-        });
-        return reply(
-          422,
-          error instanceof ResultReadError
-            ? error.message
-            : "We couldn’t read the result form. Please try a clearer photo.",
-          "unreadable_result",
-        );
-      }
-      const name = error instanceof Error ? error.name : "UnknownError";
-      console.error("OpenAI result scan unavailable", name);
-      return reply(
-        name === "TimeoutError" ? 504 : 502,
-        "Image analysis is temporarily unavailable. Retry with the same photo.",
-        "openai_unavailable",
-      );
-    }
+    const result = await scanResultImage(
+      imageBase64,
+      mimeType,
+      getOpenAiSecret(),
+      fetcher,
+      headers,
+    );
+    if (result instanceof Response) return result;
 
     let formReview: FormReviewFinding[] = [];
     try {

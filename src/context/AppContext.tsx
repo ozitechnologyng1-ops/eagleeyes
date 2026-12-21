@@ -190,6 +190,7 @@ interface AppState {
   ) => Promise<ResultVenueStatus | undefined>;
   deleteResult: (id: string) => Promise<void>;
   clearElectionResults: (electionType: string) => Promise<void>;
+  refreshElectionStats: () => Promise<void>;
   addAgent: (agent: Omit<Agent, "id">) => Promise<void>;
   updateAgent: (id: string, updates: Partial<Agent>) => Promise<void>;
   updateAgentStatus: (id: string, status: Agent["status"]) => Promise<void>;
@@ -1937,6 +1938,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         submitResult,
         deleteResult,
         clearElectionResults,
+        refreshElectionStats,
         toggleMockMode,
         endAllMockElections,
         setActiveElectionGroup,
