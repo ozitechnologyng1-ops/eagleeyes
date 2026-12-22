@@ -3,6 +3,7 @@
 import { authorizeAgentRequest } from "../_shared/agent-session.ts";
 import { hashPassword } from "../_shared/agent-security.ts";
 import { createSmsService, loginMessage, smsStore } from "../_shared/agent-sms.ts";
+import { recordKudiSmsLog } from "../_shared/kudisms.ts";
 
 Deno.serve(async (req: Request) => {
   const access = await authorizeAgentRequest(req, "agent-admin", 4194304);
@@ -153,6 +154,13 @@ Deno.serve(async (req: Request) => {
         sms = await createSmsService(smsStore(client), (key) =>
           key === "SMS_PROVIDER" ? Deno.env.get(key) || "kudisms" : Deno.env.get(key),
         ).submit(id, session.agent.id, data.id, String(data.phone), message, true);
+        await recordKudiSmsLog(client, {
+          id,
+          recipient: String(data.phone),
+          message,
+          result: sms,
+          metadata: { agent_id: data.id, type: "agent_registration_credentials" },
+        });
       } catch {
         sms = { id, status: "unavailable", code: "SMS_UNAVAILABLE" };
       }

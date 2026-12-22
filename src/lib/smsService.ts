@@ -39,21 +39,25 @@ export async function trackSmsInDatabase(payload: {
   metadata?: Record<string, unknown>;
 }) {
   try {
-    await supabase.from("sms_logs").insert({
-      id: payload.id,
-      recipient: payload.recipient,
-      message: payload.message,
-      message_json: payload.messageJson || {
-        to: payload.recipient,
+    await supabase.from("sms_logs").upsert(
+      {
+        id: payload.id,
+        recipient: payload.recipient,
         message: payload.message,
+        message_json: payload.messageJson || {
+          to: payload.recipient,
+          message: payload.message,
+        },
+        status: payload.status,
+        reference: payload.reference || null,
+        sender_id: payload.senderId || null,
+        category: payload.category || null,
+        request_id: payload.requestId || null,
+        metadata: payload.metadata || {},
+        updated_at: new Date().toISOString(),
       },
-      status: payload.status,
-      reference: payload.reference || null,
-      sender_id: payload.senderId || null,
-      category: payload.category || null,
-      request_id: payload.requestId || null,
-      metadata: payload.metadata || {},
-    });
+      { onConflict: "id" },
+    );
     console.log("[EGAB SMS] Successfully recorded in Supabase `sms_logs` table.");
   } catch (err) {
     console.warn("[EGAB SMS] Failed to write to Supabase `sms_logs`:", err);

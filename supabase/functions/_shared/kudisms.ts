@@ -119,15 +119,26 @@ export function createKudiSmsService(
           return result;
         }
 
-        const dataObj =
-          json?.data && typeof json.data === "object"
-            ? (json.data as Record<string, unknown>)
-            : null;
-        const reference =
-          (typeof dataObj?.reference === "string" && dataObj.reference) ||
-          (typeof json?.reference === "string" && json.reference) ||
-          (typeof json?.message_id === "string" && json.message_id) ||
-          id;
+        let reference = id;
+        if (typeof json?.data === "string" && json.data.trim()) {
+          const firstEntry = json.data.split(",")[0]?.trim() || "";
+          const parts = firstEntry.split("|");
+          if (parts.length >= 2 && parts[1]?.trim()) {
+            reference = parts[1].trim();
+          } else if (firstEntry && !/^\d{10,15}$/.test(firstEntry)) {
+            reference = firstEntry;
+          }
+        } else {
+          const dataObj =
+            json?.data && typeof json.data === "object"
+              ? (json.data as Record<string, unknown>)
+              : null;
+          reference =
+            (typeof dataObj?.reference === "string" && dataObj.reference) ||
+            (typeof json?.reference === "string" && json.reference) ||
+            (typeof json?.message_id === "string" && json.message_id) ||
+            id;
+        }
 
         const result: SmsResult = {
           id,
@@ -164,4 +175,36 @@ export function createKudiSmsService(
       return row.result || { id: row.id, reference: row.reference, status: "unknown" };
     },
   };
+}
+
+export async function recordKudiSmsLog(
+  client: { from: (table: string) => any },
+  payload: {
+    id: string;
+    recipient: string;
+    message: string;
+    result: SmsResult;
+    metadata?: Record<string, unknown>;
+  },
+) {
+  try {
+    await client.from("sms_logs").upsert(
+      {
+        id: payload.id,
+        recipient: payload.recipient,
+        message: payload.message,
+        message_json: { to: payload.recipient, message: payload.message },
+        status: payload.result.status || "sent",
+        reference: payload.result.reference || null,
+        sender_id: payload.result.sender_id || null,
+        category: payload.result.message_category || "corporate",
+        request_id: payload.result.request_id || null,
+        metadata: { ...payload.metadata, provider: "kudisms" },
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "id" },
+    );
+  } catch (err) {
+    console.warn("Failed to record KudiSMS in sms_logs", err);
+  }
 }

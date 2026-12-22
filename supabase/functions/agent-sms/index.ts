@@ -2,7 +2,11 @@ import { authorizeAgentRequest } from "../_shared/agent-session.ts";
 import { createSmsService, loginMessage, smsStore } from "../_shared/agent-sms.ts";
 import { canManageAgent, verifyPassword } from "../_shared/agent-security.ts";
 import { EgabConfigError, EgabError } from "../_shared/egab.ts";
-import { DEFAULT_KUDISMS_SENDER_ID, KudiSmsConfigError } from "../_shared/kudisms.ts";
+import {
+  DEFAULT_KUDISMS_SENDER_ID,
+  KudiSmsConfigError,
+  recordKudiSmsLog,
+} from "../_shared/kudisms.ts";
 // EGAB browser-routed dispatch disabled while KudiSMS is active
 // import { prepareBrowserSms } from "../_shared/browser-sms.ts";
 // import { egabConfig, createEgabClient } from "../_shared/egab.ts";
@@ -36,15 +40,16 @@ Deno.serve(async (req: Request) => {
     if (body.action === "test" && typeof body.to === "string" && typeof body.id === "string") {
       if (!["national_admin", "state_admin"].includes(session.agent.role))
         return reply({ error: "Administrator access required" }, 403);
-      return reply({
-        sms: await sms.submit(
-          body.id,
-          session.agent.id,
-          null,
-          body.to,
-          "EagleEye SMS configuration test.",
-        ),
+      const testMessage = "EagleEye SMS configuration test.";
+      const result = await sms.submit(body.id, session.agent.id, null, body.to, testMessage);
+      await recordKudiSmsLog(client, {
+        id: body.id,
+        recipient: body.to,
+        message: testMessage,
+        result,
+        metadata: { type: "admin_test_sms", test: true },
       });
+      return reply({ sms: result });
     }
     if (
       body.action === "send" &&
@@ -70,9 +75,21 @@ Deno.serve(async (req: Request) => {
           return reply({ error: "SMS target outside your jurisdiction" }, 403);
         }
       }
-      return reply({
-        sms: await sms.submit(body.id, session.agent.id, targetAgentId, body.to, body.message),
+      const result = await sms.submit(
+        body.id,
+        session.agent.id,
+        targetAgentId,
+        body.to,
+        body.message,
+      );
+      await recordKudiSmsLog(client, {
+        id: body.id,
+        recipient: body.to,
+        message: body.message,
+        result,
+        metadata: { agent_id: targetAgentId, type: "custom_agent_sms" },
       });
+      return reply({ sms: result });
     }
     if (
       (body.action === "status" || body.action === "retryCredentials") &&
