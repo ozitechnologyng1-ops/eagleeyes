@@ -1,6 +1,8 @@
 export const defaultAgentOrigins = [
   "https://ogunadc.com",
   "https://www.ogunadc.com",
+  "https://ourlagos2027.com",
+  "https://www.ourlagos2027.com",
   "https://eagleeyess.vercel.app",
   "http://localhost:5173",
   "http://127.0.0.1:5173",

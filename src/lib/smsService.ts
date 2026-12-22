@@ -286,17 +286,23 @@ export function getLoginUrlForState(
     return "https://ogunadc.com/login";
   }
 
-  // 2. If a custom siteUrl is explicitly provided that isn't localhost or ogunadc
+  // 2. If state is Lagos (id 24 in database, or name is Lagos) -> use ourlagos2027.com
+  if (idNum === 24 || normName === "lagos" || normName.includes("lagos")) {
+    return "https://ourlagos2027.com/login";
+  }
+
+  // 3. If a custom siteUrl is explicitly provided that isn't localhost or state-specific
   if (
     siteUrl &&
     !siteUrl.includes("localhost") &&
     !siteUrl.includes("127.0.0.1") &&
-    !siteUrl.includes("ogunadc.com")
+    !siteUrl.includes("ogunadc.com") &&
+    !siteUrl.includes("ourlagos2027.com")
   ) {
     return `${siteUrl.replace(/\/$/, "")}/login`;
   }
 
-  // 3. Fallback for Lagos and all other states without dedicated domain
+  // 4. Fallback for other states without dedicated domain
   return "https://eagleeyess.vercel.app/";
 }
 

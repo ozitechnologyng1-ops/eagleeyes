@@ -7,6 +7,7 @@ afterEach(() => {
 
 describe("state branding", () => {
   it.each([
+    ["ourlagos2027.com", "lagos", "Lagos 2027"],
     ["lagosadc.com", "lagos", "Lagos 2027"],
     ["portal.ogunadc.com", "ogun", "Ogun 2027"],
     ["example.com", "default", "EagleEye 2027"],
