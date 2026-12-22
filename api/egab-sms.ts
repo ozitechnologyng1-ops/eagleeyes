@@ -107,6 +107,12 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  if (process.env.SMS_PROVIDER !== "egab") {
+    return res.status(503).json({
+      error: "EGAB SMS is temporarily disabled; SMS is routed through KudiSMS.",
+    });
+  }
+
   const { to, message, messageJson, metadata } = req.body || {};
 
   if (!to || !message) {

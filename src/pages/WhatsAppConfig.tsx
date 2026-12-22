@@ -758,7 +758,7 @@ export const WhatsAppConfig: React.FC = () => {
 
       {activeTab === "sms" && (
         <section className="max-w-2xl space-y-4 bg-white p-6 rounded-xl border border-gray-200">
-          <h2 className="text-lg font-semibold">EGAB SMS</h2>
+          <h2 className="text-lg font-semibold">KudiSMS</h2>
           <p>
             Registered agents receive their phone, password and this site's login URL. SMS
             credentials are configured on the server.

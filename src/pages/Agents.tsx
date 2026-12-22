@@ -270,7 +270,12 @@ export default function Agents() {
             sender: user?.name,
           },
         );
-        if (res.reference || res.status === "pending" || res.status === "submitted") {
+        if (
+          res.reference ||
+          res.status === "sent" ||
+          res.status === "pending" ||
+          res.status === "submitted"
+        ) {
           toast.success(`SMS sent to ${smsModalAgent.phone}`);
         } else {
           toast(`SMS status: ${res.status}`);
@@ -300,7 +305,11 @@ export default function Agents() {
         }
 
         setCredentialSms(finalSubmission || null);
-        if (!finalSubmission?.reference && finalSubmission?.status !== "pending")
+        if (
+          !finalSubmission?.reference &&
+          finalSubmission?.status !== "sent" &&
+          finalSubmission?.status !== "pending"
+        )
           throw new Error(
             `Password updated. SMS ${finalSubmission?.status || "unavailable"}; check console for error details.`,
           );

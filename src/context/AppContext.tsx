@@ -1730,7 +1730,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         },
       ]);
 
-      if (agent.password && agent.phone) {
+      if (
+        data.smsSubmission &&
+        (data.smsSubmission.reference ||
+          data.smsSubmission.status === "sent" ||
+          data.smsSubmission.status === "pending")
+      ) {
+        toast.success(`Login credentials sent via SMS to ${agent.phone || "agent"}`);
+      } else if (agent.password && agent.phone) {
         try {
           const firstName = String(agent.firstName || agent.name || "Agent").split(" ")[0];
           const resolvedStateName =
@@ -1745,19 +1752,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
             stateId,
             stateName: resolvedStateName,
           });
-          if (smsResult.reference || smsResult.status === "pending") {
+          if (
+            smsResult.reference ||
+            smsResult.status === "sent" ||
+            smsResult.status === "pending"
+          ) {
             toast.success(`Login credentials sent via SMS to ${agent.phone}`);
           } else {
             toast(`Agent registered. SMS status: ${smsResult.status}`);
           }
         } catch (smsErr: any) {
-          console.error("[EGAB SMS] Failed to send registration SMS:", smsErr);
+          console.error("[KudiSMS] Failed to send registration SMS:", smsErr);
           toast(`Agent registered, but SMS delivery failed: ${smsErr.message || "Provider error"}`);
         }
       } else if (data.smsSubmission) {
         const sms = data.smsSubmission;
-        if (sms.reference) toast.success(`Login SMS submitted (${sms.status})`);
-        else toast(`Agent registered. SMS ${sms.status}; check SMS configuration.`);
+        toast(`Agent registered. SMS ${sms.status}; check SMS configuration.`);
       }
     } catch (err: any) {
       console.error("Failed to add agent:", err);

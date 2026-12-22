@@ -8,6 +8,7 @@ import {
   estimateSmsSegments,
 } from "./egab.ts";
 import { agentCorsHeaders } from "./agent-cors.ts";
+import { createKudiSmsService } from "./kudisms.ts";
 
 export type SmsResult = {
   id: string;
@@ -95,6 +96,9 @@ export function createSmsService(
   transport: typeof fetch = fetch,
   now = Date.now,
 ) {
+  if (env("SMS_PROVIDER") === "kudisms" || Boolean(env("KUDISMS_TOKEN"))) {
+    return createKudiSmsService(store, env, transport, now);
+  }
   return {
     async submit(
       id: string,

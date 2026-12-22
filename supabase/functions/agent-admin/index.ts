@@ -1,4 +1,5 @@
-import { prepareBrowserSms } from "../_shared/browser-sms.ts";
+// EGAB browser-routed dispatch disabled while KudiSMS is active
+// import { prepareBrowserSms } from "../_shared/browser-sms.ts";
 import { authorizeAgentRequest } from "../_shared/agent-session.ts";
 import { hashPassword } from "../_shared/agent-security.ts";
 import { createSmsService, loginMessage, smsStore } from "../_shared/agent-sms.ts";
@@ -143,27 +144,15 @@ Deno.serve(async (req: Request) => {
           req,
           Deno.env.get("AGENT_ALLOWED_ORIGINS"),
         );
-        if (body.smsTransport === "browser") {
-          const prepared = await prepareBrowserSms(
-            smsStore(client),
-            (key) => Deno.env.get(key),
-            id,
-            session.agent.id,
-            data.id,
-            String(data.phone),
-            message,
-          );
-          sms = prepared.sms;
-          smsDispatch = prepared.dispatch;
-        } else
-          sms = await createSmsService(smsStore(client), (key) => Deno.env.get(key)).submit(
-            id,
-            session.agent.id,
-            data.id,
-            String(data.phone),
-            message,
-            true,
-          );
+        // EGAB browser dispatch disabled while KudiSMS is active
+        // if (body.smsTransport === "browser") {
+        //   const prepared = await prepareBrowserSms(...);
+        //   sms = prepared.sms;
+        //   smsDispatch = prepared.dispatch;
+        // } else
+        sms = await createSmsService(smsStore(client), (key) =>
+          key === "SMS_PROVIDER" ? Deno.env.get(key) || "kudisms" : Deno.env.get(key),
+        ).submit(id, session.agent.id, data.id, String(data.phone), message, true);
       } catch {
         sms = { id, status: "unavailable", code: "SMS_UNAVAILABLE" };
       }

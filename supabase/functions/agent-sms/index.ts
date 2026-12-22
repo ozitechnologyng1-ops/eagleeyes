@@ -1,8 +1,11 @@
 import { authorizeAgentRequest } from "../_shared/agent-session.ts";
 import { createSmsService, loginMessage, smsStore } from "../_shared/agent-sms.ts";
 import { canManageAgent, verifyPassword } from "../_shared/agent-security.ts";
-import { EgabConfigError, EgabError, egabConfig, createEgabClient } from "../_shared/egab.ts";
-import { prepareBrowserSms } from "../_shared/browser-sms.ts";
+import { EgabConfigError, EgabError } from "../_shared/egab.ts";
+import { DEFAULT_KUDISMS_SENDER_ID, KudiSmsConfigError } from "../_shared/kudisms.ts";
+// EGAB browser-routed dispatch disabled while KudiSMS is active
+// import { prepareBrowserSms } from "../_shared/browser-sms.ts";
+// import { egabConfig, createEgabClient } from "../_shared/egab.ts";
 
 Deno.serve(async (req: Request) => {
   // Reuse the existing ten-per-minute admin rate limit without changing auth/RLS.
@@ -18,72 +21,21 @@ Deno.serve(async (req: Request) => {
     if (body.action === "check") {
       if (!["national_admin", "state_admin"].includes(session.agent.role))
         return reply({ error: "Administrator access required" }, 403);
-      const config = egabConfig((key) => Deno.env.get(key));
-      const request = createEgabClient(config);
-      let balance;
-      try {
-        balance = await request("GET", "/api/v1/bulksms/balance");
-      } catch (error) {
-        if (error instanceof EgabError && error.status === 406) {
-          // One unsigned read distinguishes transport filtering from signed-request filtering.
-          const probe = await fetch(config.base + "/api/v1/bulksms/balance", {
-            headers: {
-              Accept: "application/json",
-              // "User-Agent": "EagleEye/1.0",
-              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-            },
-            redirect: "error",
-            signal: AbortSignal.timeout(15000),
-          });
-          return reply(
-            {
-              error: error.message,
-              code: error.code,
-              base: config.base,
-              provider_http_status: error.status,
-              unsigned_http_status: probe.status,
-              request_id: error.requestId,
-            },
-            503,
-          );
-        }
-        throw error;
-      }
-      const registry = await request("GET", "/api/v1/bulksms/sender-ids");
-      const senders = registry.data as unknown;
+      const tokenConfigured = Boolean(Deno.env.get("KUDISMS_TOKEN")?.trim());
+      const senderId = Deno.env.get("KUDISMS_SENDER_ID")?.trim() || DEFAULT_KUDISMS_SENDER_ID;
       return reply({
-        configured: true,
-        authenticated: true,
-        base: config.base,
-        mode: /^(?:egab_)?pk_(test|live)_/.exec(config.key)?.[1] || "unspecified",
-        transactionalDefault:
-          Array.isArray(senders) &&
-          senders.some(
-            (sender) =>
-              sender.is_default === true &&
-              sender.status === "approved" &&
-              sender.type === "transactional",
-          ),
-        request_id: balance.requestId,
-        registry_request_id: registry.requestId,
+        configured: tokenConfigured,
+        authenticated: tokenConfigured,
+        provider: "kudisms",
+        senderId,
       });
     }
-    const sms = createSmsService(smsStore(client), (key) => Deno.env.get(key));
+    const sms = createSmsService(smsStore(client), (key) =>
+      key === "SMS_PROVIDER" ? Deno.env.get(key) || "kudisms" : Deno.env.get(key),
+    );
     if (body.action === "test" && typeof body.to === "string" && typeof body.id === "string") {
       if (!["national_admin", "state_admin"].includes(session.agent.role))
         return reply({ error: "Administrator access required" }, 403);
-      if (body.smsTransport === "browser") {
-        const prepared = await prepareBrowserSms(
-          smsStore(client),
-          (key) => Deno.env.get(key),
-          body.id,
-          session.agent.id,
-          null,
-          body.to,
-          "EagleEye SMS configuration test.",
-        );
-        return reply({ sms: prepared.sms, smsDispatch: prepared.dispatch });
-      }
       return reply({
         sms: await sms.submit(
           body.id,
@@ -92,6 +44,34 @@ Deno.serve(async (req: Request) => {
           body.to,
           "EagleEye SMS configuration test.",
         ),
+      });
+    }
+    if (
+      body.action === "send" &&
+      typeof body.to === "string" &&
+      typeof body.message === "string" &&
+      typeof body.id === "string"
+    ) {
+      if (session.agent.role === "pu_agent") {
+        return reply({ error: "Coordinator or administrator access required" }, 403);
+      }
+      const targetAgentId =
+        typeof body.agentId === "string" &&
+        /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(body.agentId)
+          ? body.agentId
+          : null;
+      if (targetAgentId) {
+        const target = await client
+          .from("agents")
+          .select("id,role,status,state_id,local_governments_id,wards_id,polling_units_id")
+          .eq("id", targetAgentId)
+          .maybeSingle();
+        if (target.error || !target.data || !canManageAgent(session.agent, target.data)) {
+          return reply({ error: "SMS target outside your jurisdiction" }, 403);
+        }
+      }
+      return reply({
+        sms: await sms.submit(body.id, session.agent.id, targetAgentId, body.to, body.message),
       });
     }
     if (
@@ -142,6 +122,8 @@ Deno.serve(async (req: Request) => {
     }
     return reply({ error: "Invalid SMS request" }, 400);
   } catch (error) {
+    if (error instanceof KudiSmsConfigError)
+      return reply({ error: error.message, code: error.code }, 503);
     if (error instanceof EgabConfigError)
       return reply({ error: error.message, code: error.code }, 503);
     if (error instanceof EgabError)
