@@ -87,7 +87,17 @@ export function loginMessage(
   agentCorsHeaders(req, allowedOrigins);
   const origin = req.headers.get("origin");
   if (!origin) throw new Error("Registration site origin required for the login URL");
-  return `Hello ${name.replace(/[\r\n]/g, " ")}, your account is ready. Phone: ${phone}. Password: ${password}. Login: ${origin}/login. Keep these details private.`;
+  const lowerOrigin = origin.toLowerCase();
+  const brandLabel = lowerOrigin.includes("ogun")
+    ? "Ogunadc"
+    : lowerOrigin.includes("lagos")
+      ? "Ourlagos2027"
+      : "EagleEye";
+  const cleanName = name
+    .replace(/[\r\n]/g, " ")
+    .trim()
+    .toUpperCase();
+  return `Your ${brandLabel} account has been created successfully. Name: ${cleanName}. Phone: ${phone}. Password: ${password}. login: ${origin}/login`;
 }
 
 export function createSmsService(

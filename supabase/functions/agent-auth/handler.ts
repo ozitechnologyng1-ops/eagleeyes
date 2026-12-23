@@ -20,6 +20,7 @@ interface CredentialRow {
 export interface AuthClient {
   rpc(name: string, args: Record<string, unknown>): PromiseLike<Result<unknown>>;
   credential(phone: string): PromiseLike<Result<CredentialRow>>;
+  approvalCode?(agentId: string): PromiseLike<string | null>;
 }
 interface AuthDependencies {
   corsHeaders(req: Request): Record<string, string>;
@@ -86,7 +87,17 @@ export function createAgentAuthHandler({
         });
         if (profileError || !isActiveAgent(profile))
           return reply({ error: "Login temporarily unavailable" }, 503);
-        return reply({ token, expiresAt, agent: profile });
+        const approvalCode =
+          ["ward_admin", "lga_admin", "state_admin"].includes(profile.role) && client.approvalCode
+            ? await client.approvalCode(profile.id).catch(() => null)
+            : null;
+        return reply({
+          token,
+          expiresAt,
+          agent: approvalCode
+            ? { ...(profile as Record<string, unknown>), approval_code: approvalCode }
+            : profile,
+        });
       }
       if (body.action !== "me" && body.action !== "logout")
         return reply({ error: "Unknown action" }, 400);
@@ -105,7 +116,16 @@ export function createAgentAuthHandler({
         if (error) return reply({ error: "Sign-out temporarily unavailable" }, 503);
         return reply({ success: true });
       }
-      return reply({ agent: session.agent });
+      const sessionAgent = session.agent as Record<string, unknown>;
+      const approvalCode =
+        ["ward_admin", "lga_admin", "state_admin"].includes(String(sessionAgent.role || "")) &&
+        typeof sessionAgent.id === "string" &&
+        client.approvalCode
+          ? await client.approvalCode(sessionAgent.id).catch(() => null)
+          : null;
+      return reply({
+        agent: approvalCode ? { ...sessionAgent, approval_code: approvalCode } : session.agent,
+      });
     } catch {
       return reply({ error: "Request temporarily unavailable" }, 503);
     }

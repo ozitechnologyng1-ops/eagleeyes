@@ -4,6 +4,7 @@ import { authorizeAgentRequest } from "../_shared/agent-session.ts";
 import { hashPassword } from "../_shared/agent-security.ts";
 import { createSmsService, loginMessage, smsStore } from "../_shared/agent-sms.ts";
 import { recordKudiSmsLog } from "../_shared/kudisms.ts";
+import { ADMIN_CODE_ROLES, generateAdminApprovalCode } from "../_shared/approval-code.ts";
 
 Deno.serve(async (req: Request) => {
   const access = await authorizeAgentRequest(req, "agent-admin", 4194304);
@@ -135,6 +136,19 @@ Deno.serve(async (req: Request) => {
     }
     let sms;
     let smsDispatch;
+    if (body.action === "create" && data?.id && ADMIN_CODE_ROLES.has(String(data.role))) {
+      try {
+        await client.from("agent_approval_codes").upsert(
+          {
+            agent_id: data.id,
+            code: generateAdminApprovalCode(String(data.phone || "")),
+          },
+          { onConflict: "agent_id", ignoreDuplicates: true },
+        );
+      } catch {
+        // Non-fatal if approval code table is unavailable
+      }
+    }
     if (registrationPassword && data?.id && (body.action === "create" || body.notifySms === true)) {
       const id = crypto.randomUUID();
       try {

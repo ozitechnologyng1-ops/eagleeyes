@@ -194,6 +194,7 @@ export default function Register() {
   const [selectedLga, setSelectedLga] = useState("");
   const [selectedWard, setSelectedWard] = useState("");
   const [selectedPu, setSelectedPu] = useState("");
+  const [confirmationCode, setConfirmationCode] = useState("");
   const [loadingGeo, setLoadingGeo] = useState(false);
   const [jurisdictionError, setJurisdictionError] = useState("");
 
@@ -519,6 +520,12 @@ export default function Register() {
       setJurisdictionError("Please select your State, LGA, Ward, and Polling Unit.");
       return false;
     }
+    if (selectedState === "24" && !confirmationCode.trim()) {
+      setJurisdictionError(
+        "Admin confirmation code is required for Lagos registration. Obtain one from your Ward, LGA, or State Admin.",
+      );
+      return false;
+    }
     setJurisdictionError("");
     return true;
   };
@@ -546,6 +553,7 @@ export default function Register() {
         lgaId: Number.parseInt(selectedLga, 10),
         wardId: Number.parseInt(selectedWard, 10),
         puId: Number.parseInt(selectedPu, 10),
+        confirmationCode: confirmationCode.trim(),
       };
       if (picture) payload.picture = picture;
       if (isAccountVerified && bankName && accountNumber && accountName) {
@@ -556,6 +564,11 @@ export default function Register() {
 
       const res = await callRegisterEndpoint(payload);
       stopCamera();
+      setPassword("");
+      setConfirmPassword("");
+      setConfirmationCode("");
+      setPicture("");
+      window.history.replaceState(null, "", "/register");
       setSuccess({
         name: res?.agent?.name || `${firstName.trim()} ${lastName.trim()}`,
         phone: res?.agent?.phone || normalizePhoneDisplay(phone),
@@ -666,7 +679,7 @@ export default function Register() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => navigate("/")}
+                  onClick={() => navigate("/", { replace: true })}
                   className="w-full flex justify-center items-center py-3 px-4 rounded-xl text-sm font-semibold text-[#004d25] bg-[#d4af37] hover:bg-[#c4a030] transition-all cursor-pointer shadow-sm"
                 >
                   Go to Sign In <ChevronRight className="ml-2 h-4 w-4" />
@@ -1322,6 +1335,29 @@ export default function Register() {
                             );
                           })}
                         </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Admin Confirmation Code{" "}
+                          {selectedState === "24" && <span className="text-red-500">*</span>}
+                        </label>
+                        <input
+                          type="text"
+                          required={selectedState === "24"}
+                          value={confirmationCode}
+                          onChange={(e) => {
+                            setConfirmationCode(e.target.value);
+                            setJurisdictionError("");
+                          }}
+                          className="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-mono focus:ring-2 focus:ring-[#004d25] focus:outline-none"
+                          placeholder="Code from Ward, LGA, or State Admin"
+                        />
+                        <p className="mt-1 text-[11px] text-gray-500">
+                          {selectedState === "24"
+                            ? "Compulsory for Lagos: enter the authorization code from your Ward, LGA, or State Admin."
+                            : "Enter the authorization code provided by your Ward, LGA, or State Admin."}
+                        </p>
                       </div>
 
                       {jurisdictionError && (

@@ -1,6 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { agentCorsHeaders } from "../_shared/agent-cors.ts";
 import { hashPassword, readJsonObject } from "../_shared/agent-security.ts";
+import { verifyPuConfirmationCode } from "../_shared/approval-code.ts";
+import { createSmsService, loginMessage, smsStore } from "../_shared/agent-sms.ts";
+import { recordKudiSmsLog } from "../_shared/kudisms.ts";
 
 function serviceClient() {
   const url = Deno.env.get("SUPABASE_URL");
@@ -448,6 +451,17 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // Discreet higher-admin confirmation code check (compulsory for Lagos state_id=24; discreet elsewhere)
+    const codeCheck = await verifyPuConfirmationCode(
+      client,
+      { stateId, lgaId, wardId },
+      body.confirmationCode,
+      { compulsory: stateId === 24 },
+    );
+    if (!codeCheck.ok) {
+      return reply({ error: codeCheck.error || "Invalid confirmation code." }, 403);
+    }
+
     // Check phone uniqueness server-side
     const { data: existingPhone, error: phoneErr } = await client
       .from("agents")
@@ -517,6 +531,10 @@ Deno.serve(async (req: Request) => {
       .single();
 
     if (insertErr) {
+      console.error("agent-register insert failed", {
+        code: insertErr.code,
+        message: insertErr.message,
+      });
       if (insertErr.code === "23505") {
         return reply(
           {
@@ -532,9 +550,34 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    let sms = null;
+    try {
+      const smsId = crypto.randomUUID();
+      const welcomeMessage = loginMessage(
+        firstName,
+        phone,
+        String(body.password),
+        req,
+        Deno.env.get("AGENT_ALLOWED_ORIGINS"),
+      );
+      sms = await createSmsService(smsStore(client), (key) =>
+        key === "SMS_PROVIDER" ? Deno.env.get(key) || "kudisms" : Deno.env.get(key),
+      ).submit(smsId, inserted.id, inserted.id, phone, welcomeMessage, true);
+      await recordKudiSmsLog(client, {
+        id: smsId,
+        recipient: phone,
+        message: welcomeMessage,
+        result: sms,
+        metadata: { agent_id: inserted.id, type: "self_registration_credentials" },
+      });
+    } catch (smsErr) {
+      console.warn("agent-register SMS warning", smsErr);
+    }
+
     return reply(
       {
         agent: inserted,
+        sms,
         jurisdiction: {
           state: stateRes.data.name,
           lga: lgaRes.data.name,

@@ -210,7 +210,17 @@ export function buildLoginSms(
   const effectiveStateId = vars.stateId ?? stateId;
   const effectiveStateName = vars.stateName ?? stateName;
   const loginUrl = getLoginUrlForState(effectiveStateId, effectiveStateName, origin);
-  return `Hello ${vars.firstname.replace(/[\r\n]/g, " ")}, your account is ready. Phone: ${vars.phone}. Password: ${vars.password}. Login: ${loginUrl}. Please keep your password safe and private.`;
+  const lowerUrl = loginUrl.toLowerCase();
+  const brandLabel = lowerUrl.includes("ogun")
+    ? "Ogunadc"
+    : lowerUrl.includes("lagos")
+      ? "Ourlagos2027"
+      : "EagleEye";
+  const cleanName = vars.firstname
+    .replace(/[\r\n]/g, " ")
+    .trim()
+    .toUpperCase();
+  return `Your ${brandLabel} account has been created successfully. Name: ${cleanName}. Phone: ${vars.phone}. Password: ${vars.password}. login: ${loginUrl}`;
 }
 
 export async function sendRegistrationSms(vars: {

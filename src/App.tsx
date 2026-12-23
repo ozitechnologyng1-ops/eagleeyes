@@ -8,6 +8,7 @@ import { Toaster } from "react-hot-toast";
 
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Voters = lazy(() => import("./pages/Voters"));
 const ResultCapture = lazy(() => import("./pages/ResultCapture"));
@@ -71,6 +72,7 @@ export default function App() {
               <Route path="/" element={<Login />} />
               <Route path="/login" element={<Navigate to="/" replace />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/terms" element={<AgentPolicies policy="terms" />} />
               <Route path="/privacy" element={<AgentPolicies policy="privacy" />} />
               <Route element={<Layout />}>

@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   RefreshCw,
   FileText,
+  KeyRound,
+  Copy,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { greenApiService, WhatsAppInstance } from "../lib/greenApi";
@@ -269,6 +271,35 @@ export default function Profile() {
                       className="w-full border border-gray-300 rounded-lg p-2 bg-gray-50 text-gray-500"
                     />
                   </div>
+                  {user &&
+                    ["ward_admin", "lga_admin", "state_admin"].includes(user.role) &&
+                    user.approvalCode && (
+                      <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider flex items-center gap-1.5">
+                            <KeyRound size={14} className="text-[#004d25]" />
+                            Agent Confirmation Code
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void navigator.clipboard.writeText(user.approvalCode || "");
+                              toast.success("Confirmation code copied");
+                            }}
+                            className="text-xs font-semibold text-[#004d25] hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <Copy size={12} /> Copy
+                          </button>
+                        </div>
+                        <p className="font-mono text-2xl font-extrabold tracking-widest text-[#004d25] select-all">
+                          {user.approvalCode}
+                        </p>
+                        <p className="text-xs font-semibold text-emerald-900/90">
+                          This code is used to authorize Polling Unit Agents under your jurisdiction
+                          to register, reset or change their password, and verify account actions.
+                        </p>
+                      </div>
+                    )}
                 </div>
               </div>
             </div>

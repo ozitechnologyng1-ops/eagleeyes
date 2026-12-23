@@ -64,6 +64,7 @@ export interface User {
   accountName?: string;
   accountNumber?: string;
   paymentStatus?: string;
+  approvalCode?: string | null;
 }
 
 export interface Agent {
@@ -1130,6 +1131,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       accountName: agentData.account_name || undefined,
       accountNumber: agentData.account_number || undefined,
       paymentStatus: agentData.payment_status || undefined,
+      approvalCode: agentData.approval_code || null,
     };
 
     if (readAgentSession()?.token !== expectedToken) return;
