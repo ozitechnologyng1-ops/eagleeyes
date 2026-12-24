@@ -2,7 +2,7 @@ import { supabase } from "./supabase";
 import { clearAgentSession, readAgentSession, saveAgentSession } from "./agentSession";
 
 export const AGENT_PUBLIC_COLUMNS =
-  "id,created_at,name,phone,role,status,jurisdiction_type,jurisdiction_id,profile_picture_url,bank_name,account_number,first_name,last_name,account_name,state_id,local_governments_id,wards_id,polling_units_id,whatsapp_earnings_balance,daily_outreach_target,supporting_documents";
+  "id,created_at,name,phone,role,status,jurisdiction_type,jurisdiction_id,profile_picture_url,bank_name,account_number,first_name,last_name,account_name,state_id,local_governments_id,wards_id,polling_units_id,whatsapp_earnings_balance,daily_outreach_target,supporting_documents,approved,registration_completed";
 
 async function callAgentEndpoint(
   name: string,
@@ -77,4 +77,29 @@ export async function deleteAgentApi(id: string) {
     id,
   });
   return data;
+}
+
+export interface ExcelAgentImportRow {
+  agentName: string;
+  phone: string;
+  delimitation?: string;
+  wardName?: string;
+  verificationStatus?: string;
+  bankName?: string;
+  accountName?: string;
+  accountNumber?: string;
+}
+
+export async function bulkImportAgentsApi(rows: ExcelAgentImportRow[], stateId = 24) {
+  const data = await callAgentEndpoint("agent-admin", {
+    action: "bulk_import_xlsx",
+    stateId,
+    rows,
+  });
+  return data as {
+    inserted: number;
+    skippedExisting: number;
+    skippedInvalid: number;
+    unmatchedCount: number;
+  };
 }

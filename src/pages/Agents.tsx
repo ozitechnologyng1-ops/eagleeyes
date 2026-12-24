@@ -1,4 +1,10 @@
-import { AGENT_PUBLIC_COLUMNS, writeAgent } from "../lib/agentAuth";
+import {
+  AGENT_PUBLIC_COLUMNS,
+  bulkImportAgentsApi,
+  type ExcelAgentImportRow,
+  writeAgent,
+} from "../lib/agentAuth";
+import * as XLSX from "xlsx";
 import React, { useState, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useApp, Role, Location, Agent, roleHierarchy } from "../context/AppContext";
@@ -15,6 +21,7 @@ import {
   X,
   Send,
   Trash2,
+  Upload,
 } from "lucide-react";
 import { cn, getFriendlyErrorMessage } from "../lib/utils";
 import AgentModal from "../components/AgentModal";
@@ -193,6 +200,12 @@ export default function Agents() {
   const [sendingSms, setSendingSms] = useState(false);
   const [credentialSms, setCredentialSms] = useState<SmsResult | null>(null);
   const [selectedRoleTab, setSelectedRoleTab] = useState<string>("all");
+  const [registrationFilter, setRegistrationFilter] = useState<"all" | "completed" | "incomplete">(
+    "all",
+  );
+  const [approvalFilter, setApprovalFilter] = useState<"all" | "approved" | "flagged">("all");
+  const [isImportingXlsx, setIsImportingXlsx] = useState(false);
+  const xlsxInputRef = React.useRef<HTMLInputElement | null>(null);
   const [agentToDelete, setAgentToDelete] = useState<Agent | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -327,26 +340,33 @@ export default function Agents() {
     if (!user) return;
     setLoading(true);
     try {
-      let query = supabase.from("agents").select(AGENT_PUBLIC_COLUMNS);
+      const allRows: any[] = [];
+      const pageSize = 1000;
+      for (let from = 0; ; from += pageSize) {
+        let query = supabase.from("agents").select(AGENT_PUBLIC_COLUMNS);
 
-      // Jurisdiction Filtering
-      if (user.role === "state_admin" && user.stateId) {
-        query = query.eq("state_id", user.stateId);
-      } else if (user.role === "lga_admin" && user.lgaId) {
-        query = query.eq("local_governments_id", user.lgaId);
-      } else if (user.role === "ward_admin" && user.wardId) {
-        query = query.eq("wards_id", user.wardId);
-      } else if (user.role === "pu_agent" && user.puId) {
-        query = query.eq("polling_units_id", user.puId);
-      } else if (user.role === "national_admin" && voterStateFilter) {
-        query = query.or(`state_id.eq.${voterStateFilter},role.eq.national_admin`);
+        // Jurisdiction Filtering
+        if (user.role === "state_admin" && user.stateId) {
+          query = query.eq("state_id", user.stateId);
+        } else if (user.role === "lga_admin" && user.lgaId) {
+          query = query.eq("local_governments_id", user.lgaId);
+        } else if (user.role === "ward_admin" && user.wardId) {
+          query = query.eq("wards_id", user.wardId);
+        } else if (user.role === "pu_agent" && user.puId) {
+          query = query.eq("polling_units_id", user.puId);
+        } else if (user.role === "national_admin" && voterStateFilter) {
+          query = query.or(`state_id.eq.${voterStateFilter},role.eq.national_admin`);
+        }
+
+        const { data, error } = await query.order("name").range(from, from + pageSize - 1);
+        if (error) throw error;
+        const batch = data || [];
+        allRows.push(...batch);
+        if (batch.length < pageSize) break;
       }
 
-      const { data, error } = await query.order("name").limit(1000);
-      if (error) throw error;
-
       setAgents(
-        (data || []).map((a: any) => ({
+        allRows.map((a: any) => ({
           id: a.id,
           name: a.name,
           role: a.role as Role,
@@ -372,6 +392,8 @@ export default function Agents() {
           wardId: a.wards_id,
           puId: a.polling_units_id || a.pollingunit_lagos_id,
           lagosPollingUnitId: a.polling_units_id || a.pollingunit_lagos_id,
+          approved: a.approved !== false,
+          registrationCompleted: a.registration_completed !== false,
         })),
       );
     } catch (err) {
@@ -455,7 +477,7 @@ export default function Agents() {
     return counts;
   }, [agents, availableTabs, user]);
 
-  // Apply hierarchical, tab, and search filters to the locally loaded agents
+  // Apply hierarchical, tab, registration, approval, and search filters
   const filteredAgents = agents.filter((a) => {
     // 1. Hierarchy Check
     if (!isAgentVisible(a.role)) return false;
@@ -463,7 +485,17 @@ export default function Agents() {
     // 2. Role Tab Filter
     if (selectedRoleTab !== "all" && a.role !== selectedRoleTab) return false;
 
-    // 3. Search Check
+    // 3. Registration Completion Filter
+    const isCompleted = a.registrationCompleted !== false;
+    if (registrationFilter === "completed" && !isCompleted) return false;
+    if (registrationFilter === "incomplete" && isCompleted) return false;
+
+    // 4. Approval Filter
+    const isApproved = a.approved !== false;
+    if (approvalFilter === "approved" && !isApproved) return false;
+    if (approvalFilter === "flagged" && isApproved) return false;
+
+    // 5. Search Check
     const term = searchTerm.toLowerCase().trim();
     if (!term) return true;
     return (
@@ -473,6 +505,86 @@ export default function Agents() {
       (a.lastName && a.lastName.toLowerCase().includes(term))
     );
   });
+
+  const canImportXlsx =
+    user.role === "national_admin" || (user.role === "state_admin" && user.stateId === 24);
+
+  const handleExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setIsImportingXlsx(true);
+    const toastId = toast.loading(`Reading ${file.name}...`);
+    try {
+      const buffer = await file.arrayBuffer();
+      const wb = XLSX.read(buffer, { type: "array" });
+      const sheetName = wb.SheetNames[0];
+      if (!sheetName) throw new Error("No worksheet found in Excel file.");
+      const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets[sheetName], {
+        defval: "",
+      });
+      if (rawRows.length === 0) throw new Error("Excel sheet has no data rows.");
+
+      const pickCol = (row: Record<string, unknown>, candidates: string[]) => {
+        for (const key of Object.keys(row)) {
+          const norm = key.trim().toLowerCase();
+          if (candidates.includes(norm)) return String(row[key] ?? "").trim();
+        }
+        return "";
+      };
+
+      const parsedRows: ExcelAgentImportRow[] = rawRows
+        .map((row) => ({
+          agentName: pickCol(row, ["agent name", "name", "full name"]),
+          phone: pickCol(row, ["phone number", "phone", "mobile"]),
+          delimitation: pickCol(row, [
+            "deployment delimitation",
+            "delimitation",
+            "pu code",
+            "puid",
+          ]),
+          wardName: pickCol(row, ["ward", "ward name"]),
+          verificationStatus: pickCol(row, ["verification status", "status"]),
+          bankName: pickCol(row, ["bank", "bank name"]),
+          accountName: pickCol(row, ["account name"]),
+          accountNumber: pickCol(row, ["account number", "acct number"]),
+        }))
+        .filter((r) => r.agentName && r.phone);
+
+      if (parsedRows.length === 0) {
+        throw new Error(
+          "No valid rows found. Expected columns like 'Agent Name', 'Phone Number', 'Deployment Delimitation', 'Ward', 'Verification Status'.",
+        );
+      }
+
+      let totalInserted = 0;
+      let totalSkippedExisting = 0;
+      let totalUnmatched = 0;
+      const chunkSize = 500;
+      for (let i = 0; i < parsedRows.length; i += chunkSize) {
+        toast.loading(
+          `Importing ${Math.min(i + chunkSize, parsedRows.length)} of ${parsedRows.length}...`,
+          { id: toastId },
+        );
+        const res = await bulkImportAgentsApi(parsedRows.slice(i, i + chunkSize), 24);
+        totalInserted += res.inserted || 0;
+        totalSkippedExisting += res.skippedExisting || 0;
+        totalUnmatched += res.unmatchedCount || 0;
+      }
+
+      toast.success(
+        `Imported ${totalInserted} new agents (${totalSkippedExisting} existing skipped${totalUnmatched ? `, ${totalUnmatched} unmatched` : ""}).`,
+        { id: toastId, duration: 6000 },
+      );
+      await fetchLocalAgents();
+      Promise.resolve(refreshDeploymentStats?.()).catch(() => {});
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to import Excel sheet.", { id: toastId });
+    } finally {
+      setIsImportingXlsx(false);
+    }
+  };
 
   const handleConfirmDelete = async () => {
     if (!agentToDelete) return;
@@ -556,13 +668,39 @@ export default function Agents() {
           <p className="text-gray-500">Manage agents within your jurisdiction</p>
         </div>
         {!showResultUploads && creatableRoles.length > 0 && (
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="bg-[#004d25] text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-[#006331] transition-colors"
-          >
-            <Plus size={20} />
-            <span>Register Agent</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {canImportXlsx && (
+              <>
+                <input
+                  ref={xlsxInputRef}
+                  type="file"
+                  accept=".xlsx,.xls"
+                  className="hidden"
+                  onChange={handleExcelUpload}
+                />
+                <button
+                  type="button"
+                  disabled={isImportingXlsx}
+                  onClick={() => xlsxInputRef.current?.click()}
+                  className="bg-white border border-gray-300 text-gray-800 px-3.5 py-2 rounded-lg flex items-center gap-2 hover:bg-gray-50 transition-colors text-sm font-medium cursor-pointer disabled:opacity-50"
+                >
+                  {isImportingXlsx ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : (
+                    <Upload size={16} />
+                  )}
+                  <span>Import Excel (.xlsx)</span>
+                </button>
+              </>
+            )}
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="bg-[#004d25] text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-[#006331] transition-colors cursor-pointer"
+            >
+              <Plus size={20} />
+              <span>Register Agent</span>
+            </button>
+          </div>
         )}
       </div>
 
@@ -672,15 +810,42 @@ export default function Agents() {
             ))}
           </div>
 
-          <div className="mb-4 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-            <input
-              type="text"
-              placeholder="Search agents by name or phone..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004d25] focus:border-transparent"
-            />
+          <div className="mb-4 flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1">
+              <Search
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                size={20}
+              />
+              <input
+                type="text"
+                placeholder="Search agents by name or phone..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004d25] focus:border-transparent"
+              />
+            </div>
+            <select
+              aria-label="Filter by registration status"
+              value={registrationFilter}
+              onChange={(e) =>
+                setRegistrationFilter(e.target.value as "all" | "completed" | "incomplete")
+              }
+              className="px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm text-gray-700 focus:ring-2 focus:ring-[#004d25] focus:outline-none"
+            >
+              <option value="all">All Registration</option>
+              <option value="completed">Completed Reg</option>
+              <option value="incomplete">Pending Reg</option>
+            </select>
+            <select
+              aria-label="Filter by approval status"
+              value={approvalFilter}
+              onChange={(e) => setApprovalFilter(e.target.value as "all" | "approved" | "flagged")}
+              className="px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm text-gray-700 focus:ring-2 focus:ring-[#004d25] focus:outline-none"
+            >
+              <option value="all">All Verification</option>
+              <option value="approved">Approved</option>
+              <option value="flagged">Flagged</option>
+            </select>
           </div>
 
           <div className="flex-1 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
@@ -740,21 +905,37 @@ export default function Agents() {
                           <JurisdictionCell id={agent.locationId} locations={locations} />
                         </td>
                         <td className="px-6 py-4">
-                          <span
-                            className={cn(
-                              "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium",
-                              agent.status === "active"
-                                ? "bg-green-100 text-green-800"
-                                : agent.status === "suspended"
-                                  ? "bg-yellow-100 text-yellow-800"
-                                  : "bg-red-100 text-red-800",
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium",
+                                agent.status === "active"
+                                  ? "bg-green-100 text-green-800"
+                                  : agent.status === "suspended"
+                                    ? "bg-yellow-100 text-yellow-800"
+                                    : "bg-red-100 text-red-800",
+                              )}
+                            >
+                              {agent.status === "active" && <CheckCircle size={12} />}
+                              {agent.status === "suspended" && <ShieldAlert size={12} />}
+                              {agent.status === "revoked" && <XCircle size={12} />}
+                              <span className="capitalize">{agent.status}</span>
+                            </span>
+                            {agent.registrationCompleted === false ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">
+                                Pending Reg
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                Completed
+                              </span>
                             )}
-                          >
-                            {agent.status === "active" && <CheckCircle size={12} />}
-                            {agent.status === "suspended" && <ShieldAlert size={12} />}
-                            {agent.status === "revoked" && <XCircle size={12} />}
-                            <span className="capitalize">{agent.status}</span>
-                          </span>
+                            {agent.approved === false && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-100 text-rose-800">
+                                Flagged
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td
                           className="px-6 py-4 text-right space-x-2"

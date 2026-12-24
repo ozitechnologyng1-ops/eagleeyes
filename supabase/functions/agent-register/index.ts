@@ -45,7 +45,7 @@ const HONORIFICS = new Set(["MR", "MRS", "MISS", "MS", "DR", "CHIEF", "ENGR", "A
 
 const ALLOWED_IMAGE_PREFIX = /^data:image\/(?:jpeg|jpg|png|webp);base64,/i;
 const PUBLIC_AGENT_COLUMNS =
-  "id,created_at,name,first_name,last_name,phone,role,status,jurisdiction_type,jurisdiction_id,state_id,local_governments_id,wards_id,polling_units_id";
+  "id,created_at,name,first_name,last_name,phone,role,status,jurisdiction_type,jurisdiction_id,state_id,local_governments_id,wards_id,polling_units_id,approved,registration_completed";
 
 function normalizeNigerianPhone(raw: string): string | null {
   const digits = raw.replace(/\D/g, "");
@@ -209,7 +209,9 @@ Deno.serve(async (req: Request) => {
       const client = serviceClient();
       const { data: existingPhone, error: phoneErr } = await client
         .from("agents")
-        .select("id")
+        .select(
+          "id,name,first_name,last_name,phone,state_id,local_governments_id,wards_id,polling_units_id,bank_name,account_name,account_number,registration_completed,password_hash",
+        )
         .eq("phone", normalized)
         .limit(1)
         .maybeSingle();
@@ -217,14 +219,37 @@ Deno.serve(async (req: Request) => {
         return reply({ error: "Unable to verify phone number right now." }, 503);
       }
       if (existingPhone) {
+        const isCompleted =
+          existingPhone.registration_completed !== false && existingPhone.password_hash != null;
+        if (isCompleted) {
+          return reply({
+            valid: true,
+            exists: true,
+            completed: true,
+            message:
+              "This phone number is already registered. Please sign in or use a different number.",
+          });
+        }
         return reply({
           valid: true,
           exists: true,
-          message:
-            "This phone number is already registered. Please sign in or use a different number.",
+          completed: false,
+          prefill: {
+            firstName: existingPhone.first_name || "",
+            lastName: existingPhone.last_name || "",
+            name: existingPhone.name || "",
+            phone: existingPhone.phone,
+            stateId: existingPhone.state_id,
+            lgaId: existingPhone.local_governments_id,
+            wardId: existingPhone.wards_id,
+            puId: existingPhone.polling_units_id,
+            bankName: existingPhone.bank_name || "",
+            accountName: existingPhone.account_name || "",
+            accountNumber: existingPhone.account_number || "",
+          },
         });
       }
-      return reply({ valid: true, exists: false });
+      return reply({ valid: true, exists: false, completed: false });
     }
 
     if (action === "banks") {
@@ -270,16 +295,14 @@ Deno.serve(async (req: Request) => {
       }
 
       const client = serviceClient();
-      const { data: existingAcct, error: dupErr } = await client
-        .from("agents")
-        .select("id")
-        .eq("account_number", accountNumber)
-        .limit(1)
-        .maybeSingle();
+      const callerPhone =
+        typeof body.phone === "string" ? normalizeNigerianPhone(body.phone) : null;
+      let acctQuery = client.from("agents").select("id,phone").eq("account_number", accountNumber);
+      const { data: existingAcct, error: dupErr } = await acctQuery.limit(1).maybeSingle();
       if (dupErr) {
         return reply({ error: "Unable to verify bank account right now." }, 503);
       }
-      if (existingAcct) {
+      if (existingAcct && (!callerPhone || existingAcct.phone !== callerPhone)) {
         return reply(
           {
             status: false,
@@ -451,28 +474,21 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // Discreet higher-admin confirmation code check (compulsory for Lagos state_id=24; discreet elsewhere)
-    const codeCheck = await verifyPuConfirmationCode(
-      client,
-      { stateId, lgaId, wardId },
-      body.confirmationCode,
-      { compulsory: stateId === 24 },
-    );
-    if (!codeCheck.ok) {
-      return reply({ error: codeCheck.error || "Invalid confirmation code." }, 403);
-    }
-
-    // Check phone uniqueness server-side
+    // Check if phone exists (either already completed or pre-filled pending registration)
     const { data: existingPhone, error: phoneErr } = await client
       .from("agents")
-      .select("id")
+      .select("id,registration_completed,password_hash")
       .eq("phone", phone)
       .limit(1)
       .maybeSingle();
     if (phoneErr) {
       return reply({ error: "Registration temporarily unavailable." }, 503);
     }
-    if (existingPhone) {
+    const isCompletingPrefill =
+      Boolean(existingPhone) &&
+      (existingPhone?.registration_completed === false || existingPhone?.password_hash == null);
+
+    if (existingPhone && !isCompletingPrefill) {
       return reply(
         {
           error:
@@ -482,14 +498,26 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // Discreet higher-admin confirmation code check is ONLY required for brand-new registrations
+    if (!isCompletingPrefill) {
+      const codeCheck = await verifyPuConfirmationCode(
+        client,
+        { stateId, lgaId, wardId },
+        body.confirmationCode,
+        { compulsory: stateId === 24 },
+      );
+      if (!codeCheck.ok) {
+        return reply({ error: codeCheck.error || "Invalid confirmation code." }, 403);
+      }
+    }
+
     // Check bank account uniqueness if provided
     if (accountNumber) {
-      const { data: existingAcct, error: acctErr } = await client
-        .from("agents")
-        .select("id")
-        .eq("account_number", accountNumber)
-        .limit(1)
-        .maybeSingle();
+      let acctQuery = client.from("agents").select("id").eq("account_number", accountNumber);
+      if (isCompletingPrefill && existingPhone?.id) {
+        acctQuery = acctQuery.neq("id", existingPhone.id);
+      }
+      const { data: existingAcct, error: acctErr } = await acctQuery.limit(1).maybeSingle();
       if (acctErr) {
         return reply({ error: "Registration temporarily unavailable." }, 503);
       }
@@ -503,39 +531,53 @@ Deno.serve(async (req: Request) => {
 
     const passwordHash = await hashPassword(body.password as string);
 
-    const { data: inserted, error: insertErr } = await client
-      .from("agents")
-      .insert({
-        name: `${firstName} ${lastName}`.trim(),
-        first_name: firstName,
-        last_name: lastName,
-        phone,
-        role: "pu_agent",
-        status: "Active",
-        jurisdiction_type: "pu",
-        jurisdiction_id: `pu_${puId}`,
-        profile_picture_url: profilePictureUrl,
-        bank_name: bankName,
-        account_name: accountName,
-        account_number: accountNumber,
-        state_id: stateId,
-        local_governments_id: lgaId,
-        wards_id: wardId,
-        polling_units_id: puId,
-        password_hash: passwordHash,
-        daily_outreach_target: 10,
-        whatsapp_earnings_balance: 0,
-        supporting_documents: [],
-      })
-      .select(PUBLIC_AGENT_COLUMNS)
-      .single();
+    const agentFields = {
+      name: `${firstName} ${lastName}`.trim(),
+      first_name: firstName,
+      last_name: lastName,
+      phone,
+      role: "pu_agent",
+      status: "Active",
+      jurisdiction_type: "pu",
+      jurisdiction_id: `pu_${puId}`,
+      ...(profilePictureUrl ? { profile_picture_url: profilePictureUrl } : {}),
+      bank_name: bankName,
+      account_name: accountName,
+      account_number: accountNumber,
+      state_id: stateId,
+      local_governments_id: lgaId,
+      wards_id: wardId,
+      polling_units_id: puId,
+      password_hash: passwordHash,
+      registration_completed: true,
+    };
 
-    if (insertErr) {
-      console.error("agent-register insert failed", {
-        code: insertErr.code,
-        message: insertErr.message,
+    const { data: savedAgent, error: saveErr } =
+      isCompletingPrefill && existingPhone?.id
+        ? await client
+            .from("agents")
+            .update(agentFields)
+            .eq("id", existingPhone.id)
+            .select(PUBLIC_AGENT_COLUMNS)
+            .single()
+        : await client
+            .from("agents")
+            .insert({
+              ...agentFields,
+              approved: true,
+              daily_outreach_target: 10,
+              whatsapp_earnings_balance: 0,
+              supporting_documents: [],
+            })
+            .select(PUBLIC_AGENT_COLUMNS)
+            .single();
+
+    if (saveErr) {
+      console.error("agent-register save failed", {
+        code: saveErr.code,
+        message: saveErr.message,
       });
-      if (insertErr.code === "23505") {
+      if (saveErr.code === "23505") {
         return reply(
           {
             error:
@@ -549,6 +591,8 @@ Deno.serve(async (req: Request) => {
         400,
       );
     }
+
+    const inserted = savedAgent;
 
     let sms = null;
     try {

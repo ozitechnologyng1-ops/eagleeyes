@@ -72,6 +72,183 @@ Deno.serve(async (req: Request) => {
       return reply({ success: true, deletedId: target.id });
     }
 
+    if (body.action === "bulk_import_xlsx") {
+      const caller = session.agent;
+      if (!caller || (caller.role !== "national_admin" && caller.role !== "state_admin")) {
+        return reply({ error: "Only National and State Admins can import Excel sheets" }, 403);
+      }
+      const stateId =
+        typeof body.stateId === "number" && Number.isInteger(body.stateId)
+          ? body.stateId
+          : caller.state_id || 24;
+      if (caller.role === "state_admin" && caller.state_id !== stateId) {
+        return reply({ error: "State Admins can only import agents for their own state" }, 403);
+      }
+      if (stateId !== 24) {
+        return reply({ error: "Excel sheet import is currently restricted to Lagos State" }, 400);
+      }
+      if (!Array.isArray(body.rows) || body.rows.length === 0 || body.rows.length > 1500) {
+        return reply({ error: "Provide between 1 and 1500 rows per batch" }, 400);
+      }
+
+      const normPhone = (raw: unknown): string | null => {
+        const digits = String(raw ?? "").replace(/\D/g, "");
+        let local = "";
+        if (digits.startsWith("234") && digits.length === 13) local = "0" + digits.slice(3);
+        else if (digits.startsWith("0") && digits.length === 11) local = digits;
+        else if (digits.length === 10 && /^[789]/.test(digits)) local = "0" + digits;
+        else return null;
+        return /^0[789]\d{9}$/.test(local) ? local : null;
+      };
+
+      const splitName = (rawName: unknown) => {
+        const s = String(rawName ?? "")
+          .trim()
+          .replace(/\s+/g, " ");
+        if (!s) return null;
+        if (s.includes(",")) {
+          const idx = s.indexOf(",");
+          const last = s.slice(0, idx).trim();
+          const first = s.slice(idx + 1).trim();
+          const full = `${first} ${last}`.trim();
+          return { firstName: first || last, lastName: last, fullName: full };
+        }
+        const parts = s.split(" ");
+        if (parts.length >= 2) {
+          return { firstName: parts[0], lastName: parts.slice(1).join(" "), fullName: s };
+        }
+        return { firstName: s, lastName: "", fullName: s };
+      };
+
+      const delims = Array.from(
+        new Set(
+          body.rows
+            .map((r: any) => String(r?.delimitation ?? "").trim())
+            .filter((d: string) => d.length > 0),
+        ),
+      );
+
+      const puMap = new Map<string, { id: number; localgovernment_id: number; ward_id: number }>();
+      if (delims.length > 0) {
+        const { data: puRows } = await client
+          .from("polling_units")
+          .select('id, localgovernment_id, ward_id, "puId"')
+          .eq("state_id", stateId)
+          .in("puId", delims);
+        for (const p of puRows || []) {
+          if (p.puId) puMap.set(String(p.puId).trim(), p);
+        }
+      }
+
+      const { data: wardRows } = await client
+        .from("wards")
+        .select("id, name, localgovernment_id")
+        .eq("state_id", stateId);
+      const wardByName = new Map<string, { id: number; localgovernment_id: number }>();
+      for (const w of wardRows || []) {
+        const key = String(w.name || "")
+          .trim()
+          .toUpperCase();
+        if (key && !wardByName.has(key)) wardByName.set(key, w);
+      }
+
+      let skippedInvalid = 0;
+      let unmatchedCount = 0;
+      const seenBatchPhones = new Set<string>();
+      const candidates: any[] = [];
+
+      for (const raw of body.rows as any[]) {
+        const parsedName = splitName(raw?.agentName);
+        const phone = normPhone(raw?.phone);
+        if (!parsedName || !phone || seenBatchPhones.has(phone)) {
+          skippedInvalid += 1;
+          continue;
+        }
+        seenBatchPhones.add(phone);
+
+        const delim = String(raw?.delimitation ?? "").trim();
+        const pu = delim ? puMap.get(delim) : undefined;
+        let lgaId: number | null = pu?.localgovernment_id ?? null;
+        let wardId: number | null = pu?.ward_id ?? null;
+        let puId: number | null = pu?.id ?? null;
+
+        if (!puId) {
+          const wardKey = String(raw?.wardName ?? "")
+            .trim()
+            .toUpperCase();
+          const wardMatch = wardKey ? wardByName.get(wardKey) : undefined;
+          if (wardMatch) {
+            wardId = wardMatch.id;
+            lgaId = wardMatch.localgovernment_id;
+          } else {
+            unmatchedCount += 1;
+            continue;
+          }
+        }
+
+        const rawStatus = String(raw?.verificationStatus ?? "")
+          .trim()
+          .toLowerCase();
+        const approved = rawStatus ? rawStatus === "approved" : true;
+
+        const acctNum = String(raw?.accountNumber ?? "").replace(/\D/g, "");
+        const hasValidAcct = /^\d{10}$/.test(acctNum);
+
+        candidates.push({
+          name: parsedName.fullName,
+          first_name: parsedName.firstName,
+          last_name: parsedName.lastName,
+          phone,
+          role: "pu_agent",
+          status: "Active",
+          jurisdiction_type: puId ? "pu" : "ward",
+          jurisdiction_id: puId ? `pu_${puId}` : `ward_${wardId}`,
+          state_id: stateId,
+          local_governments_id: lgaId,
+          wards_id: wardId,
+          polling_units_id: puId,
+          bank_name: hasValidAcct ? String(raw?.bankName ?? "").trim() || null : null,
+          account_name: hasValidAcct ? String(raw?.accountName ?? "").trim() || null : null,
+          account_number: hasValidAcct ? acctNum : null,
+          password_hash: null,
+          approved,
+          registration_completed: false,
+          daily_outreach_target: 10,
+          whatsapp_earnings_balance: 0,
+          supporting_documents: [],
+        });
+      }
+
+      if (candidates.length === 0) {
+        return reply({ inserted: 0, skippedExisting: 0, skippedInvalid, unmatchedCount });
+      }
+
+      const phones = candidates.map((c) => c.phone);
+      const { data: existingRows } = await client
+        .from("agents")
+        .select("phone")
+        .in("phone", phones);
+      const existingSet = new Set((existingRows || []).map((r: any) => String(r.phone)));
+      const toInsert = candidates.filter((c) => !existingSet.has(c.phone));
+      const skippedExisting = candidates.length - toInsert.length;
+
+      if (toInsert.length > 0) {
+        const { error: insertErr } = await client
+          .from("agents")
+          .upsert(toInsert, { onConflict: "phone", ignoreDuplicates: true });
+        if (insertErr) {
+          return reply({ error: insertErr.message || "Failed to import agents" }, 500);
+        }
+      }
+
+      return reply({
+        inserted: toInsert.length,
+        skippedExisting,
+        skippedInvalid,
+        unmatchedCount,
+      });
+    }
+
     if (body.action !== "create" && body.action !== "update")
       return reply({ error: "Invalid action" }, 400);
     if (

@@ -165,8 +165,10 @@ export default function Register() {
   const [phoneCheck, setPhoneCheck] = useState<{
     checkedPhone: string;
     available: boolean;
+    prefilled?: boolean;
     message?: string;
   } | null>(null);
+  const [isPrefilledCompletion, setIsPrefilledCompletion] = useState(false);
 
   // Camera state
   const [isCameraActive, setIsCameraActive] = useState(false);
@@ -323,6 +325,59 @@ export default function Register() {
     reader.readAsDataURL(file);
   };
 
+  const loadPrefilledJurisdiction = async (
+    stateId?: number | null,
+    lgaId?: number | null,
+    wardId?: number | null,
+    puId?: number | null,
+  ) => {
+    if (!stateId) return;
+    setLoadingGeo(true);
+    try {
+      const sVal = String(stateId);
+      setSelectedState(sVal);
+      const { data: lgaRows } = await supabase
+        .from("local_governments")
+        .select("id,name")
+        .eq("state_id", stateId)
+        .order("name");
+      setLgas(lgaRows || []);
+
+      if (lgaId) {
+        const lVal = String(lgaId);
+        setSelectedLga(lVal);
+        const { data: wardRows } = await supabase
+          .from("wards")
+          .select("id,name,ward_number")
+          .eq("localgovernment_id", lgaId);
+        setWards(sortWards(wardRows || []));
+
+        if (wardId) {
+          const wVal = String(wardId);
+          setSelectedWard(wVal);
+          const { data: puRows } = await supabase
+            .from("polling_units")
+            .select("id,name,no,puId")
+            .eq("ward_id", wardId);
+          setPus(sortPus(puRows || []));
+          setSelectedPu(puId ? String(puId) : "");
+        } else {
+          setSelectedWard("");
+          setSelectedPu("");
+          setPus([]);
+        }
+      } else {
+        setSelectedLga("");
+        setSelectedWard("");
+        setSelectedPu("");
+        setWards([]);
+        setPus([]);
+      }
+    } finally {
+      setLoadingGeo(false);
+    }
+  };
+
   const handleStateChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;
     setSelectedState(val);
@@ -437,7 +492,33 @@ export default function Register() {
         action: "check_phone",
         phone: normalized,
       });
+      if (res?.valid && res?.exists && res?.completed === false && res?.prefill) {
+        setIsPrefilledCompletion(true);
+        if (res.prefill.firstName) setFirstName(res.prefill.firstName);
+        if (res.prefill.lastName) setLastName(res.prefill.lastName);
+        if (res.prefill.bankName) setBankName(res.prefill.bankName);
+        if (res.prefill.accountName) setAccountName(res.prefill.accountName);
+        if (res.prefill.accountNumber) setAccountNumber(res.prefill.accountNumber);
+        void loadPrefilledJurisdiction(
+          res.prefill.stateId,
+          res.prefill.lgaId,
+          res.prefill.wardId,
+          res.prefill.puId,
+        );
+        setConfirmationCode("");
+        setPersonalError("");
+        setPhoneCheck({
+          checkedPhone: normalized,
+          available: true,
+          prefilled: true,
+          message:
+            "Record found! Your details have been pre-filled. Set a password and review your details to complete registration.",
+        });
+        toast.success("Pre-filled record loaded!");
+        return true;
+      }
       if (!res?.valid || res?.exists) {
+        setIsPrefilledCompletion(false);
         const msg =
           res?.message ||
           "This phone number is already registered. Please sign in or use a different number.";
@@ -445,6 +526,7 @@ export default function Register() {
         setPersonalError(msg);
         return false;
       }
+      setIsPrefilledCompletion(false);
       setPhoneCheck({ checkedPhone: normalized, available: true });
       return true;
     } catch (err: any) {
@@ -481,6 +563,7 @@ export default function Register() {
         bankCode: selectedBankCode,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
+        phone: normalizePhoneDisplay(phone),
       });
       if (!res?.status || !res?.data?.account_name) {
         setBankVerificationError(res?.message || "Could not verify this account number.");
@@ -520,7 +603,7 @@ export default function Register() {
       setJurisdictionError("Please select your State, LGA, Ward, and Polling Unit.");
       return false;
     }
-    if (selectedState === "24" && !confirmationCode.trim()) {
+    if (selectedState === "24" && !isPrefilledCompletion && !confirmationCode.trim()) {
       setJurisdictionError(
         "Admin confirmation code is required for Lagos registration. Obtain one from your Ward, LGA, or State Admin.",
       );
@@ -856,23 +939,34 @@ export default function Register() {
                         <label className="block text-sm font-medium text-gray-700 mb-1">
                           Phone Number <span className="text-red-500">*</span>
                         </label>
-                        <input
-                          type="tel"
-                          required
-                          value={phone}
-                          onChange={(e) => {
-                            setPhone(normalizePhoneDisplay(e.target.value));
-                            setPhoneCheck(null);
-                            setPersonalError("");
-                          }}
-                          onBlur={() => {
-                            if (phone.trim().length > 0) {
-                              void verifyPhoneAvailability();
-                            }
-                          }}
-                          className="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#004d25] focus:outline-none"
-                          placeholder="08031234567"
-                        />
+                        <div className="flex gap-2">
+                          <input
+                            type="tel"
+                            required
+                            value={phone}
+                            onChange={(e) => {
+                              setPhone(normalizePhoneDisplay(e.target.value));
+                              setPhoneCheck(null);
+                              setIsPrefilledCompletion(false);
+                              setPersonalError("");
+                            }}
+                            onBlur={() => {
+                              if (phone.trim().length > 0) {
+                                void verifyPhoneAvailability();
+                              }
+                            }}
+                            className="flex-1 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#004d25] focus:outline-none"
+                            placeholder="08031234567"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void verifyPhoneAvailability()}
+                            disabled={isCheckingPhone || !phone.trim()}
+                            className="px-3 py-2 bg-[#004d25]/10 hover:bg-[#004d25]/20 text-[#004d25] text-xs font-semibold rounded-lg border border-[#004d25]/25 disabled:opacity-50 cursor-pointer shrink-0"
+                          >
+                            {isCheckingPhone ? "Checking..." : "Check Phone"}
+                          </button>
+                        </div>
                         {isCheckingPhone ? (
                           <p className="mt-1 text-[11px] text-gray-500 flex items-center gap-1">
                             <Loader2 size={12} className="animate-spin" /> Checking phone number...
@@ -881,11 +975,14 @@ export default function Register() {
                           phoneCheck.checkedPhone === normalizePhoneDisplay(phone) ? (
                           phoneCheck.available ? (
                             <p className="mt-1 text-[11px] text-emerald-700 font-medium flex items-center gap-1">
-                              <Check size={12} /> Valid Nigerian number and available
+                              <Check size={12} className="shrink-0" />{" "}
+                              {phoneCheck.prefilled
+                                ? phoneCheck.message
+                                : "Valid Nigerian number and available"}
                             </p>
                           ) : (
                             <p className="mt-1 text-[11px] text-red-600 font-medium flex items-center gap-1">
-                              <AlertCircle size={12} /> {phoneCheck.message}
+                              <AlertCircle size={12} className="shrink-0" /> {phoneCheck.message}
                             </p>
                           )
                         ) : null}
@@ -1337,28 +1434,30 @@ export default function Register() {
                         </select>
                       </div>
 
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Admin Confirmation Code{" "}
-                          {selectedState === "24" && <span className="text-red-500">*</span>}
-                        </label>
-                        <input
-                          type="text"
-                          required={selectedState === "24"}
-                          value={confirmationCode}
-                          onChange={(e) => {
-                            setConfirmationCode(e.target.value);
-                            setJurisdictionError("");
-                          }}
-                          className="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-mono focus:ring-2 focus:ring-[#004d25] focus:outline-none"
-                          placeholder="Code from Ward, LGA, or State Admin"
-                        />
-                        <p className="mt-1 text-[11px] text-gray-500">
-                          {selectedState === "24"
-                            ? "Compulsory for Lagos: enter the authorization code from your Ward, LGA, or State Admin."
-                            : "Enter the authorization code provided by your Ward, LGA, or State Admin."}
-                        </p>
-                      </div>
+                      {!isPrefilledCompletion && (
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Admin Confirmation Code{" "}
+                            {selectedState === "24" && <span className="text-red-500">*</span>}
+                          </label>
+                          <input
+                            type="text"
+                            required={selectedState === "24"}
+                            value={confirmationCode}
+                            onChange={(e) => {
+                              setConfirmationCode(e.target.value);
+                              setJurisdictionError("");
+                            }}
+                            className="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-mono focus:ring-2 focus:ring-[#004d25] focus:outline-none"
+                            placeholder="Code from Ward, LGA, or State Admin"
+                          />
+                          <p className="mt-1 text-[11px] text-gray-500">
+                            {selectedState === "24"
+                              ? "Compulsory for new Lagos registrations: enter the authorization code from your Ward, LGA, or State Admin."
+                              : "Enter the authorization code provided by your Ward, LGA, or State Admin."}
+                          </p>
+                        </div>
+                      )}
 
                       {jurisdictionError && (
                         <div className="flex items-center gap-2 text-xs text-red-600 font-medium bg-red-50 p-2.5 rounded-lg border border-red-200">

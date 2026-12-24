@@ -86,6 +86,8 @@ export interface Agent {
   puId?: number | null;
   lagosPollingUnitId?: number | null;
   password?: string;
+  approved?: boolean;
+  registrationCompleted?: boolean;
 }
 
 export interface CoverageStat {

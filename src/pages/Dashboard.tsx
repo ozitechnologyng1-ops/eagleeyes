@@ -400,6 +400,7 @@ function DashboardHeader({ user, locations, onOpenRegisterAgent, selectedStateNa
     user.locationName || locations.find((l: any) => l.id === user.locationId)?.name || "National";
   const [pathParts, setPathParts] = useState<string[]>([]);
   const [isPathExpanded, setIsPathExpanded] = useState(false);
+  const [wardAdmins, setWardAdmins] = useState<{ id: string; name: string; phone: string }[]>([]);
 
   useEffect(() => {
     if (!user) return;
@@ -472,6 +473,27 @@ function DashboardHeader({ user, locations, onOpenRegisterAgent, selectedStateNa
       if (!isCancelled) {
         setPathParts(parts);
       }
+
+      if (user.role === "pu_agent" && user.wardId) {
+        const { data: wardAdminRows } = await supabase
+          .from("agents")
+          .select("id, name, phone")
+          .eq("role", "ward_admin")
+          .eq("wards_id", user.wardId)
+          .neq("status", "Revoked")
+          .order("name");
+        if (!isCancelled) {
+          setWardAdmins(
+            (wardAdminRows || []).map((w: any) => ({
+              id: String(w.id),
+              name: String(w.name || "Ward Admin"),
+              phone: String(w.phone || ""),
+            })),
+          );
+        }
+      } else if (!isCancelled) {
+        setWardAdmins([]);
+      }
     }
 
     Promise.resolve(resolvePath()).catch((error: unknown) =>
@@ -500,9 +522,31 @@ function DashboardHeader({ user, locations, onOpenRegisterAgent, selectedStateNa
             : `${user.role.replace("_", " ").toUpperCase()} • Jurisdiction Overview`}
         </p>
         {user.role === "pu_agent" && (
-          <p className="text-xs text-gray-500 mt-1">
-            You are registered as the primary polling unit agent for this location.
-          </p>
+          <div className="mt-1 space-y-1">
+            <p className="text-xs text-gray-500">
+              You are registered as the primary polling unit agent for this location.
+            </p>
+            {wardAdmins.length > 0 && (
+              <div className="inline-flex flex-wrap items-center gap-2 text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 px-2.5 py-1 rounded-lg">
+                <span className="font-semibold">Ward Admin:</span>
+                {wardAdmins.map((wa, idx) => (
+                  <span key={wa.id} className="inline-flex items-center gap-1 font-medium">
+                    {idx > 0 && <span className="text-emerald-400">•</span>}
+                    <span>{wa.name}</span>
+                    {wa.phone && (
+                      <a
+                        href={`tel:${wa.phone}`}
+                        className="inline-flex items-center gap-0.5 text-[#004d25] underline font-mono"
+                      >
+                        <Phone size={11} />
+                        {wa.phone}
+                      </a>
+                    )}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
         )}
         {pathParts.length > 0 && (
           <div className="flex items-center gap-1.5 text-[11px] text-gray-500 flex-wrap mt-2 pt-1 border-t border-gray-100">
