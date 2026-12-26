@@ -477,7 +477,9 @@ Deno.serve(async (req: Request) => {
     // Check if phone exists (either already completed or pre-filled pending registration)
     const { data: existingPhone, error: phoneErr } = await client
       .from("agents")
-      .select("id,registration_completed,password_hash")
+      .select(
+        "id,registration_completed,password_hash,state_id,local_governments_id,wards_id,polling_units_id",
+      )
       .eq("phone", phone)
       .limit(1)
       .maybeSingle();
@@ -496,6 +498,17 @@ Deno.serve(async (req: Request) => {
         },
         409,
       );
+    }
+
+    if (isCompletingPrefill && existingPhone) {
+      if (
+        (existingPhone.state_id != null && stateId !== existingPhone.state_id) ||
+        (existingPhone.local_governments_id != null &&
+          lgaId !== existingPhone.local_governments_id) ||
+        (existingPhone.wards_id != null && wardId !== existingPhone.wards_id)
+      ) {
+        return reply({ error: "Your pre-assigned State, LGA, or Ward cannot be changed." }, 403);
+      }
     }
 
     // Discreet higher-admin confirmation code check is ONLY required for brand-new registrations

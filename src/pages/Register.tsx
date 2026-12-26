@@ -169,6 +169,12 @@ export default function Register() {
     message?: string;
   } | null>(null);
   const [isPrefilledCompletion, setIsPrefilledCompletion] = useState(false);
+  const [prefilledLocks, setPrefilledLocks] = useState({
+    state: false,
+    lga: false,
+    ward: false,
+    pu: false,
+  });
 
   // Camera state
   const [isCameraActive, setIsCameraActive] = useState(false);
@@ -494,6 +500,12 @@ export default function Register() {
       });
       if (res?.valid && res?.exists && res?.completed === false && res?.prefill) {
         setIsPrefilledCompletion(true);
+        setPrefilledLocks({
+          state: Boolean(res.prefill.stateId),
+          lga: Boolean(res.prefill.lgaId),
+          ward: Boolean(res.prefill.wardId),
+          pu: false,
+        });
         if (res.prefill.firstName) setFirstName(res.prefill.firstName);
         if (res.prefill.lastName) setLastName(res.prefill.lastName);
         if (res.prefill.bankName) setBankName(res.prefill.bankName);
@@ -519,6 +531,7 @@ export default function Register() {
       }
       if (!res?.valid || res?.exists) {
         setIsPrefilledCompletion(false);
+        setPrefilledLocks({ state: false, lga: false, ward: false, pu: false });
         const msg =
           res?.message ||
           "This phone number is already registered. Please sign in or use a different number.";
@@ -527,6 +540,7 @@ export default function Register() {
         return false;
       }
       setIsPrefilledCompletion(false);
+      setPrefilledLocks({ state: false, lga: false, ward: false, pu: false });
       setPhoneCheck({ checkedPhone: normalized, available: true });
       return true;
     } catch (err: any) {
@@ -948,6 +962,12 @@ export default function Register() {
                               setPhone(normalizePhoneDisplay(e.target.value));
                               setPhoneCheck(null);
                               setIsPrefilledCompletion(false);
+                              setPrefilledLocks({
+                                state: false,
+                                lga: false,
+                                ward: false,
+                                pu: false,
+                              });
                               setPersonalError("");
                             }}
                             onBlur={() => {
@@ -1320,14 +1340,22 @@ export default function Register() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          State <span className="text-red-500">*</span>
-                        </label>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="block text-sm font-medium text-gray-700">
+                            State <span className="text-red-500">*</span>
+                          </label>
+                          {prefilledLocks.state && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-500">
+                              <Lock size={11} /> Locked
+                            </span>
+                          )}
+                        </div>
                         <select
                           required
                           value={selectedState}
                           onChange={handleStateChange}
-                          className="w-full border border-gray-300 rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-[#004d25] focus:outline-none"
+                          disabled={prefilledLocks.state}
+                          className="w-full border border-gray-300 rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-[#004d25] focus:outline-none disabled:bg-gray-100 disabled:text-gray-600"
                         >
                           <option value="">Select State...</option>
                           {states.map((s) => (
@@ -1339,15 +1367,22 @@ export default function Register() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Local Government Area (LGA) <span className="text-red-500">*</span>
-                        </label>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="block text-sm font-medium text-gray-700">
+                            Local Government Area (LGA) <span className="text-red-500">*</span>
+                          </label>
+                          {prefilledLocks.lga && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-500">
+                              <Lock size={11} /> Locked
+                            </span>
+                          )}
+                        </div>
                         <select
                           required
                           value={selectedLga}
                           onChange={handleLgaChange}
-                          disabled={!selectedState}
-                          className="w-full border border-gray-300 rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-[#004d25] focus:outline-none disabled:bg-gray-100 disabled:text-gray-400"
+                          disabled={!selectedState || prefilledLocks.lga}
+                          className="w-full border border-gray-300 rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-[#004d25] focus:outline-none disabled:bg-gray-100 disabled:text-gray-600"
                         >
                           <option value="">
                             {!selectedState
@@ -1365,15 +1400,22 @@ export default function Register() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Ward <span className="text-red-500">*</span>
-                        </label>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="block text-sm font-medium text-gray-700">
+                            Ward <span className="text-red-500">*</span>
+                          </label>
+                          {prefilledLocks.ward && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-500">
+                              <Lock size={11} /> Locked
+                            </span>
+                          )}
+                        </div>
                         <select
                           required
                           value={selectedWard}
                           onChange={handleWardChange}
-                          disabled={!selectedLga}
-                          className="w-full border border-gray-300 rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-[#004d25] focus:outline-none disabled:bg-gray-100 disabled:text-gray-400"
+                          disabled={!selectedLga || prefilledLocks.ward}
+                          className="w-full border border-gray-300 rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-[#004d25] focus:outline-none disabled:bg-gray-100 disabled:text-gray-600"
                         >
                           <option value="">
                             {!selectedLga
